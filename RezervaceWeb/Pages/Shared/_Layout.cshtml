@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – IS Rezervace místností</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    @{
+        var userName = Context.Session.GetString("UserFullName");
+        var userRole = Context.Session.GetString("UserRole");
+    }
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <strong>IS Rezervace místností</strong>
+                <span class="subtitle">Webový portál</span>
+            </div>
+            <nav class="nav-links">
+                @if (!string.IsNullOrEmpty(userName))
+                {
+                    <a asp-page="/Index">Nová rezervace</a>
+                    <a asp-page="/MojeRezervace">Moje rezervace</a>
+                    @if (userRole == "PracovnikUdrzby" || userRole == "PracovnikRecepce" || userRole == "Admin")
+                    {
+                        <a asp-page="/Panel">Panel úklidu a údržby</a>
+                    }
+                    <span class="user-badge">@userName (@userRole)</span>
+                    <a asp-page="/Login" asp-page-handler="Logout" class="btn-logout">Odhlásit</a>
+                }
+                else
+                {
+                    <a asp-page="/Login">Přihlášení</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+</body>
+</html>

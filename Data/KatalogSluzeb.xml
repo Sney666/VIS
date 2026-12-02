@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<KatalogSluzeb>
+  <Sluzba Id="1">
+    <BudovaId>1</BudovaId>
+    <Nazev>Občerstvení (káva, voda, chlebíčky)</Nazev>
+    <Kategorie>Občerstvení</Kategorie>
+    <JednotkovaCena>150</JednotkovaCena>
+    <DostupnyPocetKusu>44</DostupnyPocetKusu>
+  </Sluzba>
+  <Sluzba Id="2">
+    <BudovaId>1</BudovaId>
+    <Nazev>Webkamera s mikrofonem</Nazev>
+    <Kategorie>Technika</Kategorie>
+    <JednotkovaCena>500</JednotkovaCena>
+    <DostupnyPocetKusu>1</DostupnyPocetKusu>
+  </Sluzba>
+  <Sluzba Id="3">
+    <BudovaId>1</BudovaId>
+    <Nazev>Tabule na stojanu + fixy</Nazev>
+    <Kategorie>Vybavení</Kategorie>
+    <JednotkovaCena>100</JednotkovaCena>
+    <DostupnyPocetKusu>5</DostupnyPocetKusu>
+  </Sluzba>
+  <Sluzba Id="4">
+    <BudovaId>2</BudovaId>
+    <Nazev>Teplý oběd (raut)</Nazev>
+    <Kategorie>Občerstvení</Kategorie>
+    <JednotkovaCena>280</JednotkovaCena>
+    <DostupnyPocetKusu>18</DostupnyPocetKusu>
+  </Sluzba>
+  <Sluzba Id="5">
+    <BudovaId>2</BudovaId>
+    <Nazev>Přenosný projektor</Nazev>
+    <Kategorie>Technika</Kategorie>
+    <JednotkovaCena>400</JednotkovaCena>
+    <DostupnyPocetKusu>1</DostupnyPocetKusu>
+  </Sluzba>
+</KatalogSluzeb>

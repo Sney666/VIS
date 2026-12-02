@@ -1,0 +1,2171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[czech]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist[itemize]{label=-, noitemsep, topsep=2pt}
+\setlist[enumerate]{noitemsep, topsep=2pt}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.multipart,arrows.meta}
+\usepackage{hyperref}
+
+% Zabrání přetékání dlouhých slov přes pravý okraj odstavce
+\emergencystretch=1.5em
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    pdftitle={Informační systém pro správu rezervací místností - VIS},
+    pdfauthor={Vojtěch Špalt (SPA0202)}
+}
+
+\begin{document}
+
+\begin{center}
+    \LARGE\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.3cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS)} \\
+    \vspace{0.2cm}
+    \normalsize Souhrnná dokumentace projektu: Artefakt 1 až Artefakt 6 \\
+    \vspace{0.4cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \\
+    \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\vspace{0.5cm}
+\noindent\rule{\textwidth}{0.4pt}
+\tableofcontents
+\noindent\rule{\textwidth}{0.4pt}
+\newpage
+
+% ============================================================================
+% ARTEFAKT 1: VIZE IS
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 1: Vize IS}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.3cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 1: Vize IS} \\
+    \vspace{0.4cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \\
+    \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\vspace{0.8cm}
+
+\phantomsection
+\addcontentsline{toc}{section}{Cíle a přínosy systému}
+\section*{Cíle a přínosy systému}
+Tento dokument definuje vizi nového informačního systému, jehož primárním úkolem je centralizované plánování, správa a alokace firemních prostorů, ať už jde o zasedací místnosti, učebny nebo sdílená pracovní místa. Nasazení tohoto řešení má za cíl nahradit roztříštěné rezervační postupy jediným uceleným nástrojem, který výrazně zjednoduší administrativu, zcela eliminuje riziko dvojího obsazení stejného prostoru a zrychlí orientaci v dostupných kapacitách. Výsledný produkt poskytne zaměstnancům intuitivní samoobslužný portál a vedení společnosti dodá přesná analytická data o skutečném využití firemních prostorů.
+
+\phantomsection
+\addcontentsline{toc}{section}{Uživatelské role a způsob přístupu}
+\section*{Uživatelské role a způsob přístupu}
+Architektura systému počítá s několika odlišnými režimy přístupu, které reflektují specifické potřeby jednotlivých rolí v organizaci:
+
+\begin{itemize}
+    \item \textbf{Běžní uživatelé:} Hlavní uživatelská skupina, která bude pro svou agendu využívat primárně moderní a responzivní webovou aplikaci. Skrze ni mohou vyhledávat dostupné kapacity, zakládat rezervace, spravovat vlastní události a podávat hlášení o případných technických závadách.
+    \item \textbf{Personál recepce a administrátoři budov:} Zaměstnanci zodpovědní za plynulý chod pobočky. K dispozici budou mít komplexního desktopového klienta. Toto rozhraní nabídne pokročilé přehledy napříč všemi budovami, možnost prioritního přidělování prostor, nástroje pro krizové řízení provozu a modul pro schvalování speciálních požadavků.
+    \item \textbf{Technická údržba a úklidový personál:} Tato skupina komunikuje se systémem převážně asynchronně, a to prostřednictvím dotykových informačních panelů instalovaných přímo u vchodů do místností (např. pro potvrzení dokončeného úklidu nebo aktivaci servisního režimu) a formou automaticky generovaných denních rozpisů přípravy.
+\end{itemize}
+
+\phantomsection
+\addcontentsline{toc}{section}{Odhady provozní zátěže a škálovatelnost}
+\section*{Odhady provozní zátěže a škálovatelnost}
+V první fázi nasazení bude systém obsluhovat zhruba 1 500 registrovaných uživatelů ve třech hlavních budovách, které dohromady disponují padesáti rezervovatelnými prostory. Špičková zátěž je predikována na 200 současně aktivních uživatelů, a to zejména v ranních hodinách na začátku pracovního týdne. 
+
+Návrh architektury však musí od počátku zohledňovat strategický plán expanze. Během následujících 24 měsíců se očekává připojení nově vznikajících zahraničních poboček, což bude znamenat nárůst na přibližně 8 000 uživatelských účtů a špičkovou zátěž kolem 500 souběžných relací. Databázová i aplikační vrstva proto musí být navržena s důrazem na vysokou dostupnost a škálovatelnost, aby byla zaručena rychlá odezva i při prudkém nárůstu transakcí.
+
+\phantomsection
+\addcontentsline{toc}{section}{Klíčové procesy a scénáře použití}
+\section*{Klíčové procesy a scénáře použití}
+Následující modelové situace přibližují, jakým způsobem bude systém automatizovat firemní procesy a předcházet běžným provozním problémům.
+
+\phantomsection
+\addcontentsline{toc}{subsection}{1. Zajištění prostoru a automatická prevence konfliktů}
+\subsection*{1. Zajištění prostoru a automatická prevence konfliktů}
+Uživatel v prostředí webového portálu specifikuje své požadavky na kapacitu a časový rámec, načež mu aplikace nabídne vyhovující varianty. Pokud si uživatel vybere konkrétní místnost, ale těsně před potvrzením dojde k jejímu obsazení jiným kolegou (tzv. souběh požadavků), systém transakci zablokuje. Aplikace uživatele neprodleně informuje o nedostupnosti a bez nutnosti nového vyhledávání mu rovnou doporučí adekvátní náhradní prostor ve stejné lokalitě, případně jiný volný časový blok v původně požadované místnosti.
+
+\phantomsection
+\addcontentsline{toc}{subsection}{2. Správa havarijních stavů a hromadná relokace událostí}
+\subsection*{2. Správa havarijních stavů a hromadná relokace událostí}
+Dojde-li k technické závadě, která znemožňuje užívání prostoru (např. porucha klimatizace, výpadek datové sítě), může kdokoli přes webový portál vyvolat hlášení o problému. Správce budovy následně v desktopové aplikaci přepne místnost do servisního režimu. Systém na tuto událost reaguje autonomně: vyhledá všechny dotčené budoucí rezervace v daném období, zruší je a jejich organizátorům automaticky rozešle notifikaci s upozorněním na technické potíže. Součástí e-mailu je vygenerovaný odkaz pro prioritní výběr nové místnosti, čímž odpadá nutnost zdlouhavého ručního obvolávání ze strany recepce.
+
+\phantomsection
+\addcontentsline{toc}{subsection}{3. Objednávky nadstandardních služeb a schvalovací workflow}
+\subsection*{3. Objednávky nadstandardních služeb a schvalovací workflow}
+Některé akce vyžadují asistenci dalších oddělení, typicky jde o zajištění cateringu nebo zapůjčení speciálního vybavení nad rámec standardu místnosti. Organizátor si tyto služby naklikne jako volitelný doplněk přímo při zakládání rezervace. Zatímco samotná místnost se rezervuje okamžitě, balíček doplňkových služeb přechází do stavu čekajícího na autorizaci. Požadavek se propíše do rozhraní recepce, kde pracovník ověří skladové zásoby či kapacity dodavatelů. Je-li vše v pořádku, požadavek potvrdí. Pokud to situace nedovoluje, pracovník objednávku služeb stornuje s připojeným komentářem a systém obratem zašle organizátorovi upozornění, že si doplňkový servis musí zajistit vlastní cestou, i když samotná místnost mu zůstává k dispozici.
+
+\newpage
+
+% ============================================================================
+% ARTEFAKT 2: FUNKČNÍ SPECIFIKACE
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 2: Funkční specifikace}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.3cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 2: Funkční specifikace} \\
+    \vspace{0.4cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \\
+    \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\vspace{0.8cm}
+
+\phantomsection
+\addcontentsline{toc}{section}{1. Use-Case model celého informačního systému}
+\section*{1. Use-Case model celého informačního systému}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Identifikovaní aktéři}
+\subsection*{Identifikovaní aktéři}
+\begin{itemize}
+    \item \textbf{Běžný uživatel (Zaměstnanec):} Vyhledává volné prostory, zakládá a spravuje vlastní rezervace, objednává doplňkové služby a hlásí technické závady prostřednictvím webové aplikace.
+    \item \textbf{Pracovník recepce:} Dědí oprávnění Běžného uživatele (vztah generalizace). V desktopovém klientovi sleduje vytíženost budov, schvaluje či zamítá požadavky na nadstandardní služby, eviduje návštěvy a provádí prioritní přesuny rezervací.
+    \item \textbf{Administrátor budov:} Dědí oprávnění Pracovníka recepce. Řídí krizový provoz, přepíná místnosti do servisního režimu s hromadnou relokací událostí, spravuje systémové číselníky (\texttt{<<CRUD>>}) a generuje analytické reporty.
+    \item \textbf{Pracovník údržby a úklidu:} Komunikuje se systémem prostřednictvím dotykových panelů u vchodů do místností, kde potvrzuje dokončený úklid a řeší technické odstávky.
+    \item \textbf{Čas (Timer):} Sekundární aktér spouštějící automatizované periodické úlohy (generování denních rozpisů přípravy místností a uvolňování neobsazených rezervací).
+\end{itemize}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Seznam případů užití (Use Cases)}
+\subsection*{Seznam případů užití (Use Cases)}
+
+\textbf{Běžný uživatel (Zaměstnanec):}
+\begin{itemize}
+    \item \textbf{01 -- Přihlášení do systému}
+    \item \textbf{02 -- Vyhledání volných prostorů a kapacit}
+    \item \textbf{03 -- Vytvoření rezervace místnosti}
+    \item \textbf{04 -- Objednání nadstandardních služeb a vybavení}
+    \item \textbf{05 -- Správa vlastních rezervací (úprava a zrušení)}
+    \item \textbf{06 -- Nahlášení technické závady v místnosti}
+    \item \textbf{07 -- Převzetí náhradní místnosti z prioritního odkazu}
+\end{itemize}
+
+\textbf{Pracovník recepce:}
+\begin{itemize}
+    \item \textbf{08 -- Zobrazení přehledu vytíženosti napříč budovami}
+    \item \textbf{09 -- Prioritní přidělení prostoru a přesun rezervace}
+    \item \textbf{10 -- Schválení požadavku na nadstandardní služby}
+    \item \textbf{11 -- Evidence návštěv a externích účastníků}
+\end{itemize}
+
+\textbf{Administrátor budov:}
+\begin{itemize}
+    \item \textbf{12 -- Přepnutí místnosti do servisního režimu a hromadná relokace}
+    \item \textbf{13 -- <<CRUD>> Správa budov a místností}
+    \item \textbf{14 -- <<CRUD>> Správa katalogu doplňkových služeb a vybavení}
+    \item \textbf{15 -- <<CRUD>> Správa uživatelských účtů a rolí}
+    \item \textbf{16 -- Generování analytických reportů využití prostorů}
+\end{itemize}
+
+\textbf{Pracovník údržby a úklidu:}
+\begin{itemize}
+    \item \textbf{17 -- Potvrzení dokončeného úklidu na dotykovém panelu}
+    \item \textbf{18 -- Vyřešení technické závady a uvolnění místnosti na panelu}
+\end{itemize}
+
+\textbf{Čas (Automatizované úlohy):}
+\begin{itemize}
+    \item \textbf{19 -- Generování denního rozpisu přípravy a úklidu místností}
+    \item \textbf{20 -- Automatické uvolnění neobsazených místností}
+\end{itemize}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{section}{2. Detailní specifikace vybraných případů užití}
+\section*{2. Detailní specifikace vybraných případů užití}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Případ užití 1: 03 -- Vytvoření rezervace místnosti}
+\subsection*{Případ užití 1: 03 -- Vytvoření rezervace místnosti}
+
+\begin{itemize}
+    \item \textbf{Textový popis:} Případ užití umožňuje běžnému uživateli vyhledat volnou místnost podle požadované kapacity a časového intervalu a následně ji závazně rezervovat se zajištěním transakční kontroly souběžných požadavků.
+    \item \textbf{Účastníci případu užití:} Běžný uživatel (primární aktér).
+    \item \textbf{Podmínky před spuštěním:} Uživatel je úspěšně přihlášen ve webové aplikaci a v databázi existují aktivní rezervovatelné místnosti.
+\end{itemize}
+
+\textbf{Hlavní průběh:}
+\begin{enumerate}
+    \item Uživatel ve webovém rozhraní otevře formulář pro novou rezervaci a zadá požadované datum, čas od--do, budovu a minimální kapacitu osob.
+    \item Systém validuje vstupní parametry (datum nesmí být v minulosti, kapacita musí být větší než 0) a vyhledá v databázi všechny místnosti v dané budově, které nejsou v servisním režimu a nemají v daném čase kolidující rezervaci.
+    \item Systém zobrazí uživateli seznam vyhovujících volných místností včetně jejich rozměrů a vybavení.
+    \item Uživatel vybere konkrétní místnost ze seznamu, vyplní účel schůzky a odešle požadavek k uložení.
+    \item Systém v databázové transakci znovu ověří dostupnost vybrané místnosti (ochrana proti souběhu požadavků).
+    \item Systém uloží nový záznam o rezervaci se stavem \texttt{POTVRZENA} do databáze a zapíše záznam do auditního logu.
+    \item Systém vygeneruje potvrzovací notifikaci a zobrazí uživateli detail vytvořené rezervace s přiděleným unikátním ID.
+\end{enumerate}
+
+\textbf{Alternativní průběh (Souběh požadavků -- místnost byla mezitím obsazena jiným kolegou):}
+\begin{itemize}
+    \item \textbf{5.1} Systém při transakční kontrole v kroku 5 zjistí, že pro vybranou místnost a časový interval již byla v mezičase uložena jiná potvrzená rezervace.
+    \item \textbf{5.2} Systém okamžitě přeruší ukládání původního požadavku (provede rollback databázové transakce) a zablokuje duplicitní zápis.
+    \item \textbf{5.3} Systém automaticky dotáže databázi na nejbližší volnou alternativní místnost se stejnou nebo vyšší kapacitou ve stejné budově a současně vyhledá nejbližší volný časový blok v původně požadované místnosti.
+    \item \textbf{5.4} Systém zobrazí uživateli varování o obsazení prostoru a nabídne mu připravené náhradní varianty k okamžitému výběru bez nutnosti znovu vyplňovat formulář.
+    \item \textbf{5.5} Uživatel kliknutím zvolí doporučenou náhradní místnost a potvrdí převzetí alternativy.
+    \item \textbf{5.6} Systém uloží rezervaci pro vybranou náhradní místnost se stavem \texttt{POTVRZENA} do databáze a pokračuje krokem 7 hlavního průběhu.
+\end{itemize}
+
+\textbf{Stav systému po ukončení případu užití:}
+\begin{itemize}
+    \item V databázové tabulce \texttt{Rezervace} přibyl 1 nový záznam s unikátním primárním klíčem \texttt{Id}, vazbou na \texttt{UzivatelId} a \texttt{MistnostId} (původní nebo náhradní místnosti) a stavem \texttt{POTVRZENA}.
+    \item V tabulce \texttt{AuditLog} je uložen záznam o vytvoření rezervace (případně záznam o zachyceném konfliktu souběhu).
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{activity_diagram/03.png}
+    \caption{Diagram aktivit: 03 -- Vytvoření rezervace místnosti}
+    \label{fig:uc03}
+\end{figure}
+\vspace{0.4cm}
+
+\newpage
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Případ užití 2: 04 -- Objednání nadstandardních služeb a vybavení}
+\subsection*{Případ užití 2: 04 -- Objednání nadstandardních služeb a vybavení}
+
+\begin{itemize}
+    \item \textbf{Textový popis:} Rozšiřující případ užití umožňuje organizátorovi při zakládání rezervace objednat k místnosti doplňkový servis (catering, přenosnou techniku), který podléhá dodatečnému schválení recepcí.
+    \item \textbf{Účastníci případu užití:} Běžný uživatel (primární aktér).
+    \item \textbf{Podmínky před spuštěním:} Uživatel je přihlášen a právě provádí případ užití \textit{03 -- Vytvoření rezervace místnosti} (má vybranou volnou místnost).
+\end{itemize}
+
+\textbf{Hlavní průběh:}
+\begin{enumerate}
+    \item Uživatel při vyplňování detailů rezervace zvolí možnost přidat nadstandardní služby.
+    \item Systém načte z databázového katalogu seznam dostupného vybavení a cateringových balíčků pro danou budovu a zobrazí je uživateli.
+    \item Uživatel vybere požadované položky, zadá počet kusů nebo porcí a připojí upřesňující poznámku pro recepci.
+    \item Systém ověří platnost zadaných počtů (množství musí být větší než 0) a spočítá předběžnou interní cenu doplňkového servisu.
+    \item Uživatel potvrdí odeslání rezervace včetně balíčku doplňkových služeb.
+    \item Systém v jedné transakci uloží samotnou rezervaci místnosti se stavem \texttt{POTVRZENA} a k ní připojené položky doplňkových služeb se stavem \texttt{CEKA\_NA\_SCHVALENI}.
+    \item Systém vytvoří v databázi úkol pro rozhraní recepce k autorizaci služeb a zobrazí uživateli rekapitulaci.
+\end{enumerate}
+
+\textbf{Alternativní průběh (Překročení maximálního limitu nebo nedostupnost vybavení v daném čase):}
+\begin{itemize}
+    \item \textbf{4.1} Systém při kontrole v kroku 4 zjistí, že požadované přenosné vybavení (např. videokonferenční sada) je v daném časovém okně již plně alokováno jinými rezervacemi.
+    \item \textbf{4.2} Systém označí nedostupnou položku ve formuláři chybovým příznakem a vypočte, kolik kusů daného vybavení v daném čase reálně zbývá na skladě.
+    \item \textbf{4.3} Systém zobrazí uživateli upozornění o vyčerpání kapacity vybavení a nabídne mu snížení počtu kusů na dostupné maximum nebo odebrání položky ze seznamu.
+    \item \textbf{4.4} Uživatel upraví požadované množství na dostupný počet kusů (případně nahradí položku jiným dostupným ekvivalentem z katalogu) a změnu potvrdí.
+    \item \textbf{4.5} Systém znovu zvaliduje upravený seznam položek, přepočítá souhrn objednávky a pokračuje krokem 5 hlavního průběhu.
+\end{itemize}
+
+\textbf{Stav systému po ukončení případu užití:}
+\begin{itemize}
+    \item V tabulce \texttt{Rezervace} je uložen nový záznam se stavem \texttt{POTVRZENA}.
+    \item V tabulce \texttt{PolozkaSluzby} jsou uloženy záznamy vybraných služeb s cizím klíčem \texttt{RezervaceId} a stavem \texttt{CEKA\_NA\_SCHVALENI}.
+    \item V tabulce \texttt{NotifikaceRecepce} přibyl nový záznam čekající na vyřízení pracovníkem recepce.
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{activity_diagram/04.png}
+    \caption{Diagram aktivit: 04 -- Objednání nadstandardních služeb a vybavení}
+    \label{fig:uc04}
+\end{figure}
+\vspace{0.4cm}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Případ užití 3: 10 -- Schválení požadavku na nadstandardní služby}
+\subsection*{Případ užití 3: 10 -- Schválení požadavku na nadstandardní služby}
+
+\begin{itemize}
+    \item \textbf{Textový popis:} Pracovník recepce v desktopovém klientovi prověřuje čekající objednávky doplňkových služeb (catering, technika), ověřuje kapacity dodavatelů či skladu a požadavky buď schvaluje, nebo zamítá.
+    \item \textbf{Účastníci případu užití:} Pracovník recepce (primární aktér).
+    \item \textbf{Podmínky před spuštěním:} Pracovník recepce je přihlášen v desktopové aplikaci a v systému existuje alespoň jeden požadavek na doplňkové služby ve stavu \texttt{CEKA\_NA\_SCHVALENI}.
+\end{itemize}
+
+\textbf{Hlavní průběh:}
+\begin{enumerate}
+    \item Pracovník recepce otevře v desktopovém klientovi frontu čekajících požadavků na nadstandardní služby.
+    \item Systém načte z databáze všechny nevyřízené objednávky služeb včetně detailů souvisejících rezervací, místností a kontaktů na organizátory.
+    \item Pracovník recepce vybere konkrétní požadavek a zobrazí si jeho položky a skladovou dostupnost.
+    \item Pracovník recepce po ověření dostupnosti klikne na tlačítko „Schválit služby“.
+    \item Systém v databázi změní stav všech položek doplňkových služeb dané rezervace na \texttt{SCHVALENO} a odečte alokované kusy vybavení z volné kapacity pro daný čas.
+    \item Systém zařadí požadavek do podkladů pro denní rozpis přípravy místností a odešle organizátorovi potvrzovací notifikaci.
+\end{enumerate}
+
+\textbf{Alternativní průběh (Zamítnutí a stornování doplňkových služeb z důvodu nedostatečných kapacit):}
+\begin{itemize}
+    \item \textbf{4.1} Pracovník recepce zjistí, že externí dodavatel cateringu nebo sklad nemůže požadavek v daném termínu splnit, a zvolí možnost „Stornovat objednávku služeb“.
+    \item \textbf{4.2} Systém zobrazí dialogové okno vyžadující povinné zadání důvodu zamítnutí pro organizátora.
+    \item \textbf{4.3} Pracovník recepce vypíše vysvětlující komentář (např. vyčerpání kapacity kuchyně) a storno potvrdí.
+    \item \textbf{4.4} Systém v databázi aktualizuje stav balíčku doplňkových služeb na \texttt{ZAMITNUTO}, uloží připojený komentář recepce, ale samotnou rezervaci místnosti ponechá beze změny ve stavu \texttt{POTVRZENA}.
+    \item \textbf{4.5} Systém vygeneruje a uloží do databázové fronty upozornění pro organizátora s textem komentáře a informací, že místnost zůstává rezervována, ale doplňkový servis si musí zajistit vlastní cestou.
+\end{itemize}
+
+\textbf{Stav systému po ukončení případu užití:}
+\begin{itemize}
+    \item V tabulce \texttt{PolozkaSluzby} je u dané rezervace změněn atribut \texttt{Stav} z \texttt{CEKA\_NA\_SCHVALENI} na \texttt{SCHVALENO} (hlavní průběh) nebo \texttt{ZAMITNUTO} včetně vyplněného sloupce \texttt{KomentarRecepce} (alternativní průběh).
+    \item V tabulce \texttt{Rezervace} zůstává záznam místnosti ve stavu \texttt{POTVRZENA}.
+    \item V tabulce \texttt{Notifikace} je vložen nový záznam o výsledku schvalovacího procesu určený pro organizátora (\texttt{UzivatelId}).
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{activity_diagram/10.png}
+    \caption{Diagram aktivit: 10 -- Schválení požadavku na nadstandardní služby}
+    \label{fig:uc10}
+\end{figure}
+\vspace{0.4cm}
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Případ užití 4: 12 -- Přepnutí místnosti do servisního režimu a hromadná relokace}
+\subsection*{Případ užití 4: 12 -- Přepnutí místnosti do servisního režimu a hromadná relokace}
+
+\begin{itemize}
+    \item \textbf{Textový popis:} Při závažné technické závadě administrátor budov přepne místnost do servisního režimu, na což systém reaguje zrušením dotčených budoucích rezervací a rozesláním notifikací s prioritním odkazem pro výběr náhradního prostoru.
+    \item \textbf{Účastníci případu užití:} Administrátor budov (primární aktér).
+    \item \textbf{Podmínky před spuštěním:} Administrátor je přihlášen v desktopové aplikaci a v systému je evidována místnost (případně otevřené hlášení o technické závadě této místnosti).
+\end{itemize}
+
+\textbf{Hlavní průběh:}
+\begin{enumerate}
+    \item Administrátor budov v desktopovém klientovi vyhledá detail dotčené místnosti a zvolí akci „Aktivovat servisní režim“.
+    \item Systém zobrazí formulář pro zadání předpokládaného časového období odstávky (datum a čas od--do) a popisu technické příčiny (např. porucha klimatizace).
+    \item Administrátor vyplní dobu trvání odstávky, připojí důvod a potvrdí přepnutí místnosti.
+    \item Systém v databázi přepne stav místnosti na \texttt{SERVISNI\_REZIM} a zaznamená interval odstávky.
+    \item Systém vyhledá v databázi všechny budoucí aktivní rezervace v dané místnosti, které zasahují do intervalu odstávky.
+    \item Systém v jedné transakci změní stav všech nalezených kolidujících rezervací na \texttt{ZRUSENO\_SERVISEM}, vygeneruje pro každou z nich unikátní autorizační token pro prioritní výběr nové místnosti a uloží notifikace pro dotčené organizátory.
+    \item Systém zobrazí administrátorovi souhrnný přehled o počtu zrušených událostí a obeslaných uživatelů.
+\end{enumerate}
+
+\textbf{Alternativní průběh (V místnosti právě probíhá aktivní schůzka nebo VIP rezervace):}
+\begin{itemize}
+    \item \textbf{5.1} Systém při kontrole v kroku 5 zjistí, že v místnosti právě v tento okamžik probíhá aktivní schůzka (případně jde o VIP rezervaci s vysokou prioritou), kterou nelze jen pasivně zrušit e-mailem.
+    \item \textbf{5.2} Systém pozastaví automatické hromadné rušení pro tuto probíhající událost a zobrazí administrátorovi na obrazovce varování s detailem právě probíhající akce.
+    \item \textbf{5.3} Systém automaticky vyhledá v téže budově okamžitě volnou místnost s dostatečnou kapacitou pro přímý přesun probíhající schůzky.
+    \item \textbf{5.4} Administrátor v dialogovém okně potvrdí okamžitou relokaci probíhající schůzky do nabídnuté náhradní místnosti.
+    \item \textbf{5.5} Systém v databázi přímo přepíše \texttt{MistnostId} u probíhající rezervace na novou místnost (bez jejího rušení), odešle urgentní zprávu organizátorovi i recepci a pro zbylé budoucí rezervace pokračuje krokem 6 hlavního průběhu.
+\end{itemize}
+
+\textbf{Stav systému po ukončení případu užití:}
+\begin{itemize}
+    \item V tabulce \texttt{Mistnost} je u daného záznamu aktualizován sloupec \texttt{Stav} na hodnotu \texttt{SERVISNI\_REZIM}.
+    \item V tabulce \texttt{Rezervace} mají všechny dotčené budoucí rezervace změněn \texttt{Stav} na \texttt{ZRUSENO\_SERVISEM} a vyplněn sloupec \texttt{PrioritniToken} (případně u právě probíhající rezervace změněn cizí klíč \texttt{MistnostId} na náhradní prostor).
+    \item V tabulce \texttt{Notifikace} jsou uloženy záznamy pro všechny dotčené organizátory s vygenerovaným odkazem.
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{activity_diagram/12.png}
+    \caption{Diagram aktivit: 12 -- Přepnutí místnosti do servisního režimu a hromadná relokace}
+    \label{fig:uc12}
+\end{figure}
+\vspace{0.4cm}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{subsection}{Případ užití 5: 17 -- Potvrzení dokončeného úklidu na dotykovém panelu}
+\subsection*{Případ užití 5: 17 -- Potvrzení dokončeného úklidu na dotykovém panelu}
+
+\begin{itemize}
+    \item \textbf{Textový popis:} Pracovník úklidu nebo technické údržby po přípravě místnosti potvrdí na dotykovém panelu u vchodu dokončení úklidu, čímž místnost v systému označí jako připravenou pro další rezervace.
+    \item \textbf{Účastníci případu užití:} Pracovník údržby a úklidu (primární aktér).
+    \item \textbf{Podmínky před spuštěním:} Dotykový panel u místnosti je aktivní, spojený se serverem a pracovník úklidu se u panelu autentizoval (příchodem s kartou nebo PIN kódem).
+\end{itemize}
+
+\textbf{Hlavní průběh:}
+\begin{enumerate}
+    \item Pracovník na dotykovém panelu u vchodu do místnosti otevře obrazovku správy stavu místnosti.
+    \item Systém načte z databáze aktuální stav místnosti, denní rozpis úklidu a požadavky na přípravu před nadcházející rezervací.
+    \item Pracovník zkontroluje splnění položek na displeji a stiskne tlačítko „Potvrdit dokončení úklidu a přípravy“.
+    \item Systém ověří oprávnění pracovníka a zkontroluje, zda na místnosti není evidována blokující technická závada.
+    \item Systém v databázi aktualizuje stav čistoty místnosti na \texttt{PRIPRAVENA}, zaznamená přesný čas úklidu a ID pracovníka do historie údržby.
+    \item Systém přepne indikátor dotykového panelu do zeleného stavu (volno / připraveno) a zobrazí potvrzení o uložení.
+\end{enumerate}
+
+\textbf{Alternativní průběh (Při úklidu je zjištěna poškozená výbava nebo technická závada v místnosti):}
+\begin{itemize}
+    \item \textbf{3.1} Pracovník během úklidu zjistí závadu v místnosti (např. nefunkční projektor nebo rozbitý nábytek) a místo běžného potvrzení zvolí na panelu tlačítko „Dokončit úklid s nahlášením závady“.
+    \item \textbf{3.2} Systém na dotykovém panelu zobrazí rychlý výběr kategorie problému (IT technika, klimatizace/elektro, inventář) a volbu závažnosti (omezující / neomezující provoz).
+    \item \textbf{3.3} Pracovník na displeji označí kategorii závady, zvolí, zda závada brání dalšímu využití místnosti, a formulář odešle.
+    \item \textbf{3.4} Systém v databázi uloží záznam o provedeném úklidu, ale současně založí nový záznam v tabulce \texttt{TechnickaZavada} se stavem \texttt{NAHLASENA}.
+    \item \textbf{3.5} Pokud pracovník označil závadu jako omezující provoz, systém automaticky nastaví stav místnosti na \texttt{VYZADUJE\_KONTROLU}, odešle prioritní upozornění do desktopového klienta administrátora budov a rozsvítí na panelu oranžový varovný stav.
+\end{itemize}
+
+\textbf{Stav systému po ukončení případu užití:}
+\begin{itemize}
+    \item V tabulce \texttt{Mistnost} je aktualizován atribut \texttt{StavPripravy} na \texttt{PRIPRAVENA} (nebo \texttt{VYZADUJE\_KONTROLU} v alternativním scénáři) a sloupec \texttt{PosledniUklidCas} obsahuje aktuální časové razítko.
+    \item V tabulce \texttt{DenikUdrzby} přibyl 1 nový záznam s cizím klíčem \texttt{MistnostId} a \texttt{PracovnikId}.
+    \item V případě alternativního scénáře přibyl 1 nový záznam v tabulce \texttt{TechnickaZavada} a notifikace pro administrátora budov.
+\end{itemize}
+
+\vspace{0.3cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{activity_diagram/17.png}
+    \caption{Diagram aktivit: 17 -- Potvrzení dokončeného úklidu na dotykovém panelu}
+    \label{fig:uc17}
+\end{figure}
+
+\newpage
+
+% ============================================================================
+% ARTEFAKT 3: TECHNICKÁ SPECIFIKACE
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 3: Technická specifikace}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.2cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 3: Technická specifikace} \\
+    \vspace{0.3cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \quad | \quad \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\phantomsection
+\addcontentsline{toc}{section}{1. Konceptuální model domény (Diagram tříd)}
+\section*{1. Konceptuální model domény (Diagram tříd)}
+
+Konceptuální diagram tříd zachycuje klíčové doménové entity odvozené z Vize IS a případů užití, jejich hlavní atributy a vzájemné vazby včetně násobností.
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+    classbox/.style={
+        rectangle split,
+        rectangle split parts=2,
+        draw=black,
+        thick,
+        fill=white,
+        text width=4.6cm,
+        font=\footnotesize\sffamily,
+        align=left,
+        inner sep=4pt
+    },
+    assoc/.style={- , thick, draw=black}
+]
+
+% Row 1
+\node[classbox] (Budova) at (0,0) {
+    \centering\textbf{Budova}
+    \nodepart{second}
+    nazev : string \\
+    adresa : string \\
+    mesto : string \\
+    stat : string
+};
+
+\node[classbox] (Mistnost) at (6.5,0) {
+    \centering\textbf{Mistnost}
+    \nodepart{second}
+    kodMistnosti : string \\
+    kapacita : int \\
+    stavMistnosti : string \\
+    stavPripravy : string
+};
+
+\node[classbox] (TechnickaZavada) at (13.0,0) {
+    \centering\textbf{TechnickaZavada}
+    \nodepart{second}
+    kategorie : string \\
+    popis : string \\
+    omezujeProvoz : bool \\
+    stavZavady : string
+};
+
+% Row 2
+\node[classbox] (KatalogSluzeb) at (0,-4.2) {
+    \centering\textbf{KatalogSluzeb}
+    \nodepart{second}
+    nazev : string \\
+    kategorie : string \\
+    jednotkovaCena : decimal \\
+    dostupnyPocetKusu : int
+};
+
+\node[classbox] (Rezervace) at (6.5,-4.2) {
+    \centering\textbf{Rezervace}
+    \nodepart{second}
+    casOd : DateTime \\
+    casDo : DateTime \\
+    ucelSchuzky : string \\
+    stav : string \\
+    prioritniToken : string
+};
+
+\node[classbox] (DenikUdrzby) at (13.0,-4.2) {
+    \centering\textbf{DenikUdrzby}
+    \nodepart{second}
+    typUkonu : string \\
+    casDokonceni : DateTime \\
+    stavUkonu : string \\
+    poznamka : string
+};
+
+% Row 3
+\node[classbox] (PolozkaSluzby) at (0,-8.4) {
+    \centering\textbf{PolozkaSluzby}
+    \nodepart{second}
+    pocetKusu : int \\
+    celkovaCena : decimal \\
+    stavSchvaleni : string \\
+    komentarRecepce : string
+};
+
+\node[classbox] (Uzivatel) at (6.5,-8.4) {
+    \centering\textbf{Uzivatel}
+    \nodepart{second}
+    osobniCislo : string \\
+    jmenoPrijmeni : string \\
+    email : string \\
+    role : string
+};
+
+% Associations
+\draw[assoc] (Budova.east) -- node[above, font=\scriptsize]{1 \hspace{1.1cm} 1..*} node[below, font=\scriptsize]{obsahuje} (Mistnost.west);
+\draw[assoc] (Mistnost.east) -- node[above, font=\scriptsize]{1 \hspace{1.1cm} 0..*} node[below, font=\scriptsize]{má závadu} (TechnickaZavada.west);
+\draw[assoc] (Budova.south) -- node[left, font=\scriptsize, pos=0.25]{1} node[left, font=\scriptsize, pos=0.75]{0..*} node[right, font=\scriptsize, pos=0.5]{nabízí} (KatalogSluzeb.north);
+\draw[assoc] (Mistnost.south) -- node[left, font=\scriptsize, pos=0.25]{1} node[left, font=\scriptsize, pos=0.75]{0..*} node[right, font=\scriptsize, pos=0.5]{rezervována} (Rezervace.north);
+\draw[assoc] (Mistnost.south east) -- node[above, sloped, font=\scriptsize]{1 \hspace{0.9cm} 0..*} (DenikUdrzby.north west);
+\draw[assoc] (KatalogSluzeb.south) -- node[left, font=\scriptsize, pos=0.25]{1} node[left, font=\scriptsize, pos=0.75]{0..*} (PolozkaSluzby.north);
+\draw[assoc] (Rezervace.south west) -- node[above, sloped, font=\scriptsize]{1 \hspace{0.9cm} 0..*} (PolozkaSluzby.north east);
+\draw[assoc] (Uzivatel.north) -- node[left, font=\scriptsize, pos=0.25]{1} node[left, font=\scriptsize, pos=0.75]{0..*} node[right, font=\scriptsize, pos=0.5]{zakládá} (Rezervace.south);
+\draw[assoc] (Uzivatel.east) -- node[below, sloped, font=\scriptsize]{1 \hspace{1.2cm} 0..*} (DenikUdrzby.south west);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Konceptuální diagram tříd informačního systému}
+\label{fig:conceptual_model}
+\end{figure}
+
+\phantomsection
+\addcontentsline{toc}{section}{2. Výpočet velikosti dat v Unicode a volba úložiště}
+\section*{2. Výpočet velikosti dat v Unicode a volba úložiště}
+
+Řetězce jsou ukládány v kódování \textbf{Unicode (UTF-16, 1 znak = 2 B)} kvůli zahraničním pobočkám; čísla a data zabírají 4 až 8 B. Velikosti záznamů jsou včetně režie indexů \textbf{zaokrouhleny nahoru na stovky bajtů}. Počty transakcí vycházejí z plného provozu po expanzi (8 000 uživatelů, 15 budov, 250 místností, 250 pracovních dnů/rok, průměrně 4 rezervace/místnost/den = 250 000 rezervací ročně).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X r r r r@{}}
+\toprule
+\textbf{Doménová třída} & \textbf{Rozpad atributů v UTF-16 (2 B/znak) + čísla/data} & \textbf{1 zázn.} & \textbf{Počet/rok} & \textbf{1 rok} & \textbf{5 let} \\
+\midrule
+\texttt{Uzivatel} & os. číslo (20 zn.), jméno (90 zn.), email (80 zn.), hash (64 zn.), role (20 zn.) = 548 B + ID/režie & 600 B & 8 000* & 4,8 MB & 24 MB \\
+\texttt{Budova} & název (80 zn.), adresa+město+stát (200 zn.), pásmo (40 zn.) = 640 B + ID/režie & 700 B & 15* & 0,01 MB & 0,05 MB \\
+\texttt{Mistnost} & kód+název (80 zn.), stavy (50 zn.), popis vybavení (200 zn.) = 660 B + čísla/režie & 700 B & 250* & 0,18 MB & 0,9 MB \\
+\texttt{KatalogSluzeb} & název+kategorie (120 zn.), popis (120 zn.) = 480 B + cena/kusy & 500 B & 500* & 0,25 MB & 1,25 MB \\
+\texttt{Rezervace} & účel (120 zn.), stav (25 zn.), token (64 zn.), notifikace/audit (80 zn.) = 578 B + časy/ID & 700 B & 250 000 & 175,0 MB & 875,0 MB \\
+\texttt{PolozkaSluzby} & stav (25 zn.), poznámka (120 zn.), komentář recepce (120 zn.) = 530 B + cena/kusy/FK & 600 B & 150 000 & 90,0 MB & 450,0 MB \\
+\texttt{TechnickaZavada} & kategorie+stav (65 zn.), popis (200 zn.) = 530 B + časy/příznak/FK & 600 B & 5 000 & 3,0 MB & 15,0 MB \\
+\texttt{DenikUdrzby} & typ+stav úkonu (55 zn.), poznámka (120 zn.) = 350 B + časy/FK & 400 B & 125 000 & 50,0 MB & 250,0 MB \\
+\midrule
+\textbf{Celkem (čistá data)} & \textit{*Kmenové a číselníkové tabulky udávají celkový stav po expanzi} & -- & \textbf{538 765} & \textbf{323,2 MB} & \textbf{1,60 GB} \\
+\textbf{Včetně indexů a logů} & \textit{Zahrnuje B-stromové indexy, notifikace a auditní logy (+50\,\%)} & -- & -- & \textbf{485,0 MB} & \textbf{2,40 GB} \\
+\bottomrule
+\end{tabularx}
+\caption{Výpočet velikosti zabraného místa pro jednotlivé doménové třídy v Unicode (UTF-16)}
+\label{tab:data_sizes}
+\end{table}
+
+\textbf{Volba a zdůvodnění dvou implementovaných úložišť (MS SQL Server + XML):}
+\begin{itemize}
+    \item \textbf{Primární úložiště -- Relační databáze MS SQL Server 2019 (verze 15.0) a vyšší:} Pro ukládání stovek MB ročně (řádově jednotek GB za 5 let) při souběhu až 500 uživatelů je zvolen MS SQL Server 2019+, protože zajišťuje transakční integritu ACID a zamykání na úrovni řádků, což je nezbytné pro zablokování souběžných rezervací téže místnosti (UC 03) a uložení objednávek služeb (UC 04, UC 10).
+    \item \textbf{Sekundární úložiště -- Souborové úložiště XML (standard XML 1.0 + XSD):} XML úložiště je zvoleno jako druhé implementované úložiště pro katalog doplňkových služeb a vybavení (\texttt{KatalogSluzeb}, aktivně využívaný v UC 04 a UC 10) a přenositelné číselníky, kde objem dat činí jen jednotky MB a je prioritou čitelnost, snadná editace a validace struktury pomocí XSD schématu bez přímého DB spojení.
+\end{itemize}
+
+\phantomsection
+\addcontentsline{toc}{section}{3. Technologická platforma a HW/SW požadavky}
+\section*{3. Technologická platforma a HW/SW požadavky}
+
+\begin{itemize}
+    \item \textbf{Zvolená platforma -- Microsoft .NET 8.0 (LTS) a jazyk C\# 12:} Zadavatel využívá firemní infrastrukturu na Microsoft Azure a Active Directory, proto je zvolen .NET 8, který umožňuje sdílet jedinou doménovou a datovou vrstvu mezi webovým portálem (\textbf{ASP.NET Core 8 Razor Pages}) i desktopovým klientem recepce (\textbf{WPF}).
+    \item \textbf{Klientská stanice -- Běžný uživatel (Web):} 2jádrové CPU, 4 GB RAM; OS Windows 10 (22H2+)/11, macOS 13+, Android 11+ nebo iOS 16+; prohlížeč \textbf{Chrome 120+, Edge 120+, Firefox 120+ nebo Safari 16+}. Veškerá aplikační logika běží na serveru a uvedené verze prohlížečů garantují podporu TLS 1.3, HTML5/CSS3 a Fetch API bez nutnosti instalace na klientské stanice.
+    \item \textbf{Klientská stanice -- Recepce a Administrátor (Desktop WPF):} 4jádrové CPU x64 (2,4 GHz+), 8 GB RAM, výstup na 2 monitory (Full HD); OS \textbf{Windows 10/11 Pro (64-bit, 22H2+)}; běhové prostředí \textbf{.NET Desktop Runtime 8.0.x (x64)}. Klientská aplikace WPF vyžaduje nativní grafické jádro Windows a .NET 8 Runtime pro plynulé zobrazení fronty schvalování (UC 10) a přehledů vytíženosti budov (UC 08).
+    \item \textbf{Dotykový panel u místnosti -- Úklid a údržba (Kiosk):} 10" PoE dotykový panel s NFC/RFID čtečkou a LED rámečkem (ARM 4 jádra, 4 GB RAM); OS \textbf{Android Embedded 11.0+} s prohlížečem \textbf{Chromium WebView 120+} v Kiosk režimu. Uzamčený kioskový režim Androidu 11+ zabraňuje opuštění aplikace nepovolanou osobou a umožňuje centrální aktualizaci rozhraní ze serveru.
+    \item \textbf{Aplikační a webový server:} 8 vCPU, 16--32 GB RAM, 100 GB NVMe SSD (RAID 10); OS \textbf{Windows Server 2022 Standard (64-bit)}; webový server \textbf{Microsoft IIS 10.0} + \textbf{ASP.NET Core Hosting Bundle 8.0 (Kestrel)}. Webový server IIS 10.0 předřazený serveru Kestrel zajišťuje bezpečnou TLS 1.3 terminaci, doménovou autentizaci Windows a správu procesů při špičce 500 souběžných relací.
+    \item \textbf{Databázový server:} 8 vCPU, 32 GB RAM, 500 GB NVMe SSD (RAID 10); OS \textbf{Windows Server 2022 Standard}; SŘBD \textbf{Microsoft SQL Server 2022 Standard (verze 16.0, min. verze 2019 / 15.0)}. Dedikovaný MS SQL Server 2019+ s NVMe disky a 32 GB RAM drží indexy v paměti a eliminuje zdržení při transakčních kontrolách kolizí.
+\end{itemize}
+
+\phantomsection
+\addcontentsline{toc}{section}{4. Architektura systému, EA vzory a návrhové vzory GoF}
+\section*{4. Architektura systému, EA vzory a návrhové vzory GoF}
+
+\textbf{Vícevrstvá architektura a vzory podnikových aplikací (EA):}
+\begin{itemize}
+    \item \textbf{Třívrstvá architektura (Three-Tier Architecture):} Systém odděluje prezentační vrstvu (Web Razor Pages, WPF Desktop), obchodní vrstvu (BL) a datovou vrstvu (DAL), což umožňuje oběma klientům sdílet stejnou business logiku a nezávisle měnit úložiště.
+    \item \textbf{Domain Model (Doménový model):} Obchodní pravidla (kontrola kolizí v \texttt{Rezervace}, přepočet kapacity v \texttt{KatalogSluzeb}, přechody schvalování v \texttt{PolozkaSluzby}, dědičnost \texttt{Uzivatel}) jsou zapouzdřena v doménových třídách, protože provázaná logika relokací a schvalování je pro procedurální \textit{Transaction Script} příliš složitá.
+    \item \textbf{Data Mapper + Dependency Inversion:} Třídy \texttt{SqlRezervaceMapper}, \texttt{SqlMistnostMapper}, \texttt{SqlUzivatelMapper} a \texttt{XmlKatalogSluzebMapper} převádějí objekty mezi pamětí a úložištěm za rozhraními definovanými v BL (\texttt{IRezervaceMapper}, \texttt{IKatalogSluzebMapper} atd.), čímž udržují doménový model nezávislý na MS SQL i XML. Pro dědičnost \texttt{Uzivatel} (\texttt{BeznyUzivatel}, \texttt{PracovnikRecepce}) je použit vzor \textit{Single Table Inheritance}.
+    \item \textbf{Unit of Work + Identity Map + Lazy Load:} \texttt{UnitOfWork} garantuje atomické uložení rezervace i položek služeb v jediné transakci (UC 03, UC 04), \texttt{IdentityMap} brání duplicitnímu načítání téže entity v paměti a \texttt{LazyLoad} odkládá načtení kolekcí (např. rezervací uživatele) až na vyžádání.
+    \item \textbf{DTO (Data Transfer Object):} Plochý přenosový objekt \texttt{RezervaceDetailDto} sdružuje data z více entit pro efektivní zobrazení fronty čekajících požadavků v desktopovém klientovi (UC 10).
+\end{itemize}
+
+\textbf{Použité návrhové vzory Gang of Four (GoF):}
+\begin{itemize}
+    \item \textbf{Abstract Factory (\texttt{IDataStorageFactory}):} Továrny \texttt{SqlStorageFactory} a \texttt{XmlStorageFactory} vytvářejí příslušné datové mappery podle konfigurace, takže obchodní vrstva neobsahuje větvení \texttt{if/switch} pro rozlišení SQL a XML úložiště.
+    \item \textbf{Singleton (\texttt{AuditLogger}):} Zajišťuje jedinou sdílenou instanci pro přidělování unikátních čísel rezervací a zápis do auditního logu v rámci aplikace.
+    \item \textbf{Facade (\texttt{BookingFacade}):} Poskytuje prezentační vrstvě (Web i WPF) jednotné vstupní rozhraní pro složité procesy (založení rezervace v UC 03, objednání služeb v UC 04 a schválení/zamítnutí v UC 10), takže UI nevolá více subsystémů samostatně.
+    \item \textbf{Observer / Publisher-Subscriber (\texttt{IReservationObserver}):} Třída \texttt{Rezervace} při změně stavu notifikuje zaregistrované odběratele (\texttt{EmailNotifier}, \texttt{PanelLedController}), což odděluje hlavní transakci od odesílání upozornění.
+    \item \textbf{Strategy (\texttt{IRelocationStrategy}):} Umožňuje dynamicky měnit algoritmus hledání náhradní místnosti při kolizi -- \texttt{SameBuildingStrategy} při běžném souběhu (UC 03) a \texttt{VipRelocationStrategy} při prioritním přesunu.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% ARTEFAKT 4: SKICA A NÁVRH UŽIVATELSKÉHO ROZHRANÍ (UI)
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 4: Skica a návrh UI}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.2cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 4: Skica a návrh UI} \\
+    \vspace{0.3cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \quad | \quad \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\phantomsection
+\addcontentsline{toc}{section}{1. Rozdělení případů užití mezi uživatelská rozhraní}
+\section*{1. Rozdělení případů užití mezi uživatelská rozhraní}
+
+\begin{itemize}
+    \item \textbf{Webové uživatelské rozhraní (ASP.NET Core Razor Pages -- Běžný uživatel):}
+    \begin{itemize}
+        \item \textbf{UC 03 -- Vytvoření rezervace místnosti} (včetně řešení souběhu požadavků).
+        \item \textbf{UC 04 -- Objednání nadstandardních služeb a vybavení} (včetně kontroly skladového limitu).
+    \end{itemize}
+    \item \textbf{Desktopové uživatelské rozhraní (WPF -- Pracovník recepce):}
+    \begin{itemize}
+        \item \textbf{UC 10 -- Schválení požadavku na nadstandardní služby} (včetně zamítnutí s povinným důvodem).
+    \end{itemize}
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+% UC 03 - WEB UI
+% ----------------------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{section}{2. Webové UI: UC 03 -- Vytvoření rezervace místnosti}
+\section*{2. Webové UI: UC 03 -- Vytvoření rezervace místnosti}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    window/.style={draw=black, thick, fill=white},
+    header/.style={draw=black, fill=gray!20, thick},
+    input/.style={draw=black, fill=white},
+    btn/.style={draw=black, thick, fill=gray!25, rounded corners=2pt, inner sep=3.5pt, font=\scriptsize\sffamily\bfseries},
+    btnprimary/.style={draw=black, thick, fill=gray!45, rounded corners=2pt, inner sep=3.5pt, font=\scriptsize\sffamily\bfseries},
+    alert/.style={draw=black, thick, dashed, fill=gray!10},
+    stepbadge/.style={draw=black, fill=black, text=white, rounded corners=2pt, inner sep=2pt, font=\tiny\sffamily\bfseries},
+    flowarrow/.style={-{Stealth[length=3mm, width=2mm]}, very thick, draw=black}
+]
+
+% ================= OBRAZOVKA 1A (Hlavni formular a vyber) =================
+\draw[window] (0,0) rectangle (8.8,10.0);
+\draw[header] (0,9.2) rectangle (8.8,10.0);
+\node[anchor=west] at (0.2,9.6) {\textbf{IS Rezervace} | Domů | \underline{\textbf{Nová rezervace}}};
+\node[anchor=east] at (8.6,9.6) {J. Novák [Odhlásit]};
+
+% Krok 1 - Filtr
+\node[stepbadge, anchor=west] at (0.2,8.8) {Krok 1};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.4,8.8) {Parametry vyhledávání volného prostoru};
+\draw (0.2,6.8) rectangle (8.6,8.5);
+
+\node[anchor=west] at (0.4,8.05) {Budova:};
+\draw[input] (1.6,7.8) rectangle (5.1,8.3);
+\node[anchor=west] at (1.75,8.05) {Budova A -- Ostrava};
+\node[anchor=east] at (5.0,8.05) {[v]};
+
+\node[anchor=west] at (5.3,8.05) {Min. osob:};
+\draw[input] (6.8,7.8) rectangle (8.4,8.3);
+\node[anchor=west] at (7.0,8.05) {8 osob};
+
+\node[anchor=west] at (0.4,7.25) {Datum:};
+\draw[input] (1.6,7.0) rectangle (3.7,7.5);
+\node[anchor=west] at (1.75,7.25) {24.10.2026};
+
+\node[anchor=west] at (3.9,7.25) {Čas:};
+\draw[input] (4.6,7.0) rectangle (6.7,7.5);
+\node[anchor=west] at (4.75,7.25) {09:00--11:00};
+
+\node[btn] at (7.65,7.25) {Hledat};
+
+% Krok 2-3 - Vysledky
+\node[stepbadge, anchor=west] at (0.2,6.4) {Krok 2--3};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.7,6.4) {Dostupné místnosti (vyhovující filtru)};
+\draw (0.2,3.4) rectangle (8.6,6.1);
+
+% Radek 1 (vybrany)
+\draw[fill=gray!15] (0.4,4.8) rectangle (8.4,5.9);
+\node[anchor=west] at (0.55,5.55) {\textbf{(o) A-204 (Zasedací místnost Alfa)} -- 2. patro};
+\node[anchor=west] at (0.55,5.08) {Kapacita: 10 osob | Plocha: 28 m2 | Projektor, TV, Tabule};
+
+% Radek 2
+\draw (0.4,3.55) rectangle (8.4,4.65);
+\node[anchor=west] at (0.55,4.3) {\textbf{( ) A-310 (Velká zasedačka Beta)} -- 3. patro};
+\node[anchor=west] at (0.55,3.83) {Kapacita: 16 osob | Plocha: 42 m2 | Videokonference, TV};
+
+% Krok 4 - Ucel a odeslani
+\node[stepbadge, anchor=west] at (0.2,3.0) {Krok 4};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.4,3.0) {Detail schůzky a potvrzení};
+\draw (0.2,0.2) rectangle (8.6,2.7);
+
+\node[anchor=west] at (0.4,2.35) {Účel schůzky (povinné, max. 120 znaků):};
+\draw[input] (0.4,1.45) rectangle (8.4,2.05);
+\node[anchor=west] at (0.55,1.75) {Kvartální plánování projektu VIS s týmem architektury};
+
+\node[btn] at (2.5,0.75) {+ Doplňkové služby (UC 04)};
+\node[btnprimary] at (6.5,0.75) {Potvrdit rezervaci (Krok 5)};
+
+
+% ================= OBRAZOVKA 1B (Alternativni prubeh - Soubeh) =================
+\draw[window] (10.0,3.6) rectangle (18.8,10.0);
+\draw[header] (10.0,9.2) rectangle (18.8,10.0);
+\node[anchor=west] at (10.2,9.6) {\textbf{IS Rezervace} -- Řešení kolize souběhu požadavků};
+
+\node[stepbadge, anchor=west] at (10.2,8.8) {Krok 5.1--5.4};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (12.2,8.8) {Varování: Místnost byla právě obsazena};
+
+\draw[alert] (10.2,7.2) rectangle (18.6,8.5);
+\node[anchor=west, text width=8.0cm] at (10.4,7.85) {\textbf{Upozornění (Souběh):} Místnost \textbf{A-204} byla v mezičase (09:00--11:00) obsazena jiným kolegou. Zvolte připravenou náhradu bez nutnosti vyplňovat formulář znovu:};
+
+\draw[fill=gray!15] (10.2,5.85) rectangle (18.6,6.95);
+\node[anchor=west] at (10.4,6.62) {\textbf{(o) Varianta A -- Náhradní místnost v téže budově:}};
+\node[anchor=west] at (10.4,6.15) {\textbf{A-310 (Velká zasedačka Beta)} | 09:00--11:00 | Kapacita: 16};
+
+\draw (10.2,4.55) rectangle (18.6,5.65);
+\node[anchor=west] at (10.4,5.32) {\textbf{( ) Varianta B -- Nejbližší volný čas v místnosti A-204:}};
+\node[anchor=west] at (10.4,4.85) {\textbf{A-204 (Zasedací místnost Alfa)} | 11:00--13:00 | Kapacita: 10};
+
+\node[stepbadge, anchor=west] at (10.2,4.05) {Krok 5.5};
+\node[btnprimary] at (14.2,4.05) {Převzít zvolenou náhradu};
+\node[btn] at (17.6,4.05) {Zrušit};
+
+
+% ================= OBRAZOVKA 1C (Potvrzeni - Krok 6-7) =================
+\draw[window] (10.0,0) rectangle (18.8,2.8);
+\draw[header] (10.0,2.2) rectangle (18.8,2.8);
+\node[anchor=west] at (10.2,2.5) {\textbf{IS Rezervace} -- Rekapitulace rezervace};
+
+\node[stepbadge, anchor=west] at (10.2,1.8) {Krok 6--7};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (11.8,1.8) {Rezervace úspěšně uložena (Stav: POTVRZENA)};
+
+\draw (10.2,0.2) rectangle (18.6,1.5);
+\node[anchor=west, text width=8.0cm] at (10.4,0.85) {
+    \textbf{ID rezervace:} \texttt{REZ-2026-08421} | \textbf{Místnost:} A-204 (resp. A-310) \\
+    \textbf{Termín:} 24.10.2026, 09:00--11:00 | [\underline{Upravit / Zrušit rezervaci}]
+};
+
+% Sipky prechodu
+\draw[flowarrow] (8.8,1.2) -- node[above, font=\tiny\sffamily\bfseries]{Bez kolize} (10.0,1.2);
+\draw[flowarrow] (8.8,5.4) -- node[above, sloped, font=\tiny\sffamily\bfseries]{Kolize (5.1)} (10.0,6.4);
+\draw[flowarrow] (14.4,3.6) -- node[right, font=\tiny\sffamily\bfseries]{Krok 5.6} (14.4,2.8);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvence obrazovek webového UI pro případ užití UC 03 -- Vytvoření rezervace místnosti}
+\label{fig:ui_uc03}
+\end{figure}
+
+\textbf{Popis prvků a návaznosti na kroky případu užití UC 03:}
+\begin{itemize}
+    \item \textbf{Obrazovka 1 (Vlevo -- Kroky 1 až 4):} Obsahuje výběrovou roletku budovy (\texttt{Select}), číselné pole minimální kapacity ($\ge 1$), výběr data a času a seznam volných místností s přepínači (\texttt{RadioButton}). Pole \textit{Účel schůzky} je omezeno na 120 znaků.
+    \item \textbf{Obrazovka 2 (Vpravo nahoře -- Alternativní průběh 5.1 až 5.5):} Zobrazí se v případě, že databázová transakce v kroku 5 zachytí souběh. Uživatel jedním kliknutím vybere buď náhradní místnost ve stejné budově (\textbf{A-310}), nebo posunutý časový blok (\textbf{11:00--13:00}).
+    \item \textbf{Obrazovka 3 (Vpravo dole -- Kroky 6 a 7):} Potvrzovací obrazovka zobrazující vygenerované unikátní ID rezervace (\texttt{REZ-2026-08421}) a stav \texttt{POTVRZENA}.
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+% UC 04 - WEB UI
+% ----------------------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{section}{3. Webové UI: UC 04 -- Objednání nadstandardních služeb a vybavení}
+\section*{3. Webové UI: UC 04 -- Objednání nadstandardních služeb a vybavení}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    window/.style={draw=black, thick, fill=white},
+    header/.style={draw=black, fill=gray!20, thick},
+    input/.style={draw=black, fill=white},
+    inputerr/.style={draw=black, very thick, fill=gray!15},
+    btn/.style={draw=black, thick, fill=gray!25, rounded corners=2pt, inner sep=3.5pt, font=\scriptsize\sffamily\bfseries},
+    btnprimary/.style={draw=black, thick, fill=gray!45, rounded corners=2pt, inner sep=3.5pt, font=\scriptsize\sffamily\bfseries},
+    alert/.style={draw=black, thick, dashed, fill=gray!10},
+    stepbadge/.style={draw=black, fill=black, text=white, rounded corners=2pt, inner sep=2pt, font=\tiny\sffamily\bfseries},
+    flowarrow/.style={-{Stealth[length=3mm, width=2mm]}, very thick, draw=black}
+]
+
+% ================= OBRAZOVKA 2A (Katalog sluzeb a formular) =================
+\draw[window] (0,0) rectangle (8.8,9.4);
+\draw[header] (0,8.6) rectangle (8.8,9.4);
+\node[anchor=west] at (0.2,9.0) {\textbf{IS Rezervace} -- Doplňkové služby k místnosti A-204};
+
+\node[stepbadge, anchor=west] at (0.2,8.2) {Krok 1--2};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.7,8.2) {Katalog doplňkových služeb a techniky (Budova A)};
+
+\draw (0.2,4.0) rectangle (8.6,7.9);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (0.4,7.55) {Položka katalogu};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (4.8,7.55) {Cena/ks};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (6.1,7.55) {Sklad};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (7.3,7.55) {Počet};
+\draw (0.35,7.3) -- (8.45,7.3);
+
+% Polozka 1
+\node[anchor=west] at (0.4,6.85) {\textbf{[x]} Catering: Coffee Break};
+\node[anchor=west] at (4.8,6.85) {150 Kč};
+\node[anchor=west] at (6.1,6.85) {50 ks};
+\draw[input] (7.3,6.6) rectangle (8.3,7.1);
+\node[anchor=west] at (7.6,6.85) {8};
+
+% Polozka 2
+\node[anchor=west] at (0.4,6.1) {\textbf{[x]} Videokonferenční sada};
+\node[anchor=west] at (4.8,6.1) {500 Kč};
+\node[anchor=west] at (6.1,6.1) {1 ks};
+\draw[input] (7.3,5.85) rectangle (8.3,6.35);
+\node[anchor=west] at (7.6,6.1) {2};
+
+% Polozka 3
+\node[anchor=west] at (0.4,5.35) {\textbf{[ ]} Flipchart + popisovače};
+\node[anchor=west] at (4.8,5.35) {100 Kč};
+\node[anchor=west] at (6.1,5.35) {5 ks};
+\draw[input] (7.3,5.1) rectangle (8.3,5.6);
+\node[anchor=west] at (7.6,5.35) {0};
+
+\draw (0.35,4.8) -- (8.45,4.8);
+\node[stepbadge, anchor=west] at (0.4,4.4) {Krok 4};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.6,4.4) {Předběžná interní cena celkem: 2 200 Kč};
+
+% Krok 3 - Poznamka
+\node[stepbadge, anchor=west] at (0.2,3.55) {Krok 3};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.4,3.55) {Upřesňující poznámka pro recepci (max. 120 znaků):};
+\draw[input] (0.2,2.1) rectangle (8.6,3.25);
+\node[anchor=west, text width=8.0cm] at (0.4,2.68) {Prosím o přípravu občerstvení 15 minut před začátkem a bezlepkovou variantu pro 1 účastníka.};
+
+\node[stepbadge, anchor=west] at (0.2,1.55) {Krok 5};
+\node[btn] at (2.2,0.8) {Zpět k místnosti};
+\node[btnprimary] at (6.1,0.8) {Odeslat rezervaci a služby};
+
+
+% ================= OBRAZOVKA 2B (Alternativni prubeh 4.1-4.5) =================
+\draw[window] (10.0,4.0) rectangle (18.8,9.4);
+\draw[header] (10.0,8.6) rectangle (18.8,9.4);
+\node[anchor=west] at (10.2,9.0) {\textbf{IS Rezervace} -- Kontrola kapacity skladu};
+
+\node[stepbadge, anchor=west] at (10.2,8.15) {Krok 4.1--4.3};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (12.2,8.15) {Překročen dostupný počet kusů na skladě};
+
+\draw[alert] (10.2,6.5) rectangle (18.6,7.85);
+\node[anchor=west, text width=8.0cm] at (10.4,7.18) {\textbf{Chyba kapacity:} Položka \textbf{Videokonferenční sada} je v čase 09:00--11:00 dostupná pouze v počtu \textbf{1 ks} (požadováno: 2 ks). Upravte množství:};
+
+\draw (10.2,5.1) rectangle (18.6,6.25);
+\node[anchor=west] at (10.4,5.9) {\textbf{Položka:} Videokonferenční sada (500 Kč/ks)};
+\node[anchor=west] at (10.4,5.4) {Nový počet kusů (max. 1):};
+\draw[inputerr] (14.5,5.18) rectangle (15.5,5.65);
+\node[anchor=west] at (14.85,5.4) {\textbf{1}};
+\node[anchor=west] at (15.8,5.4) {[\underline{Odebrat položku}]};
+
+\node[stepbadge, anchor=west] at (10.2,4.5) {Krok 4.4--4.5};
+\node[btnprimary] at (15.3,4.5) {Potvrdit úpravu na 1 ks (1 700 Kč)};
+
+
+% ================= OBRAZOVKA 2C (Rekapitulace Krok 6-7) =================
+\draw[window] (10.0,0) rectangle (18.8,3.2);
+\draw[header] (10.0,2.55) rectangle (18.8,3.2);
+\node[anchor=west] at (10.2,2.88) {\textbf{IS Rezervace} -- Rekapitulace objednávky};
+
+\node[stepbadge, anchor=west] at (10.2,2.15) {Krok 6--7};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (11.8,2.15) {Rezervace a doplňkové služby uloženy};
+
+\draw (10.2,0.2) rectangle (18.6,1.85);
+\node[anchor=west, text width=8.0cm] at (10.4,1.02) {
+    \textbf{Místnost A-204:} Stav \texttt{POTVRZENA} (okamžitě blokováno) \\
+    \textbf{Doplňkové služby (1 700 Kč):} Stav \texttt{CEKA\_NA\_SCHVALENI} \\
+    \textit{Požadavek byl předán do fronty recepce k autorizaci.}
+};
+
+% Sipky
+\draw[flowarrow] (8.8,6.1) -- node[above, sloped, font=\tiny\sffamily\bfseries, fill=white, inner sep=0.8pt]{Limit (4.1)} (10.0,6.8);
+\draw[flowarrow] (8.8,1.2) -- node[above, font=\tiny\sffamily\bfseries]{Sklad OK} (10.0,1.2);
+\draw[flowarrow] (14.4,4.0) -- node[right, font=\tiny\sffamily\bfseries]{Krok 5} (14.4,3.2);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvence obrazovek webového UI pro případ užití UC 04 -- Objednání nadstandardních služeb}
+\label{fig:ui_uc04}
+\end{figure}
+
+\textbf{Popis prvků a návaznosti na kroky případu užití UC 04:}
+\begin{itemize}
+    \item \textbf{Obrazovka 1 (Vlevo -- Kroky 1 až 5):} Zobrazuje katalog služeb pro zvolenou budovu. U každé položky je zaškrtávací pole (\texttt{CheckBox}), jednotková cena, volný počet kusů na skladě a číselný vstup s automatickým přepočtem ceny v kroku 4.
+    \item \textbf{Obrazovka 2 (Vpravo nahoře -- Alternativní průběh 4.1 až 4.5):} Při překročení dostupné kapacity přenosné techniky systém zvýrazní pole chybovým rámečkem, vypíše reálně dostupné maximum (1 ks) a umožní snížení počtu nebo odebrání položky.
+    \item \textbf{Obrazovka 3 (Vpravo dole -- Kroky 6 a 7):} Rekapitulace odděluje stav samotné místnosti (\texttt{POTVRZENA}) od stavu balíčku služeb (\texttt{CEKA\_NA\_SCHVALENI}).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+% UC 10 - DESKTOP WPF UI
+% ----------------------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{section}{4. Desktopové UI (WPF): UC 10 -- Schválení nadstandardních služeb}
+\section*{4. Desktopové UI (WPF): UC 10 -- Schválení nadstandardních služeb}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    window/.style={draw=black, thick, fill=white},
+    titlebar/.style={draw=black, fill=gray!35, thick},
+    sidebar/.style={draw=black, fill=gray!15, thick},
+    input/.style={draw=black, fill=white},
+    btn/.style={draw=black, thick, fill=gray!25, rounded corners=2pt, inner sep=3.5pt, font=\scriptsize\sffamily\bfseries},
+    btnapprove/.style={draw=black, thick, fill=gray!45, rounded corners=2pt, inner sep=4pt, font=\scriptsize\sffamily\bfseries},
+    btnreject/.style={draw=black, thick, dashed, fill=gray!20, rounded corners=2pt, inner sep=4pt, font=\scriptsize\sffamily\bfseries},
+    stepbadge/.style={draw=black, fill=black, text=white, rounded corners=2pt, inner sep=2pt, font=\tiny\sffamily\bfseries},
+    flowarrow/.style={-{Stealth[length=3mm, width=2mm]}, very thick, draw=black}
+]
+
+% ================= HLAVNI OKNO WPF DESKTOP (Kroky 1 az 4) =================
+\draw[window] (0,4.5) rectangle (18.6,12.0);
+\draw[titlebar] (0,11.3) rectangle (18.6,12.0);
+\node[anchor=west] at (0.3,11.65) {\textbf{IS Správa Rezervací -- Desktop Klient Recepce (WPF .NET 8)} | Přihlášen: R. Dvořáková (Budova A)};
+\node[anchor=east] at (18.3,11.65) {[\_] [O] [X]};
+
+% Levy navigacni panel (sirka 3.8 cm)
+\draw[sidebar] (0,4.5) rectangle (3.8,11.3);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (0.2,10.85) {Navigace modulů};
+\draw (0.2,10.6) -- (3.6,10.6);
+\node[anchor=west] at (0.2,10.1) {Vytíženost budov (UC 08)};
+\node[anchor=west] at (0.2,9.4) {Prioritní přesuny (UC 09)};
+\draw[fill=white, thick] (0.15,8.35) rectangle (3.65,8.95);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (0.25,8.65) {> Schvalování služeb (3)};
+\node[anchor=west] at (0.2,7.8) {Evidence návštěv (UC 11)};
+\node[anchor=west] at (0.2,7.1) {Servisní režim (UC 12)};
+
+% Stredni cast - Krok 1 a 2 (Fronta cekajicich pozadavku s pevnymi sloupci)
+\node[stepbadge, anchor=west] at (4.1,10.85) {Krok 1--2};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (5.7,10.85) {Fronta nevyřízených objednávek nadstandardních služeb (Stav: CEKA\_NA\_SCHVALENI)};
+
+\draw (4.1,8.0) rectangle (18.3,10.55);
+% Hlavicka tabulky po sloupcich
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (4.25,10.2) {ID Rezervace};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (7.05,10.2) {Termín konání};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (10.1,10.2) {Místnost};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (11.7,10.2) {Organizátor};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (15.1,10.2) {Položek};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (16.5,10.2) {Cena};
+\draw (4.2,9.95) -- (18.2,9.95);
+
+% Radek 1 (Vybrany)
+\draw[fill=gray!20] (4.2,9.25) rectangle (18.2,9.85);
+\node[anchor=west] at (4.25,9.55) {\textbf{> REZ-2026-08421}};
+\node[anchor=west] at (7.05,9.55) {24.10.2026 09:00};
+\node[anchor=west] at (10.1,9.55) {\textbf{A-204}};
+\node[anchor=west] at (11.7,9.55) {Ing. Jan Novák};
+\node[anchor=west] at (15.1,9.55) {2 pol.};
+\node[anchor=west] at (16.5,9.55) {1 700 Kč};
+
+% Radek 2
+\node[anchor=west] at (4.25,8.95) {REZ-2026-08425};
+\node[anchor=west] at (7.05,8.95) {24.10.2026 13:00};
+\node[anchor=west] at (10.1,8.95) {A-310};
+\node[anchor=west] at (11.7,8.95) {Bc. Petra Svobodová};
+\node[anchor=west] at (15.1,8.95) {1 pol.};
+\node[anchor=west] at (16.5,8.95) {1 200 Kč};
+
+% Radek 3
+\node[anchor=west] at (4.25,8.35) {REZ-2026-08430};
+\node[anchor=west] at (7.05,8.35) {25.10.2026 10:00};
+\node[anchor=west] at (10.1,8.35) {A-102};
+\node[anchor=west] at (11.7,8.35) {Ing. Martin Král};
+\node[anchor=west] at (15.1,8.35) {3 pol.};
+\node[anchor=west] at (16.5,8.35) {2 450 Kč};
+
+% Spodni cast - Krok 3 a 4 (Detail vybraneho pozadavku)
+\node[stepbadge, anchor=west] at (4.1,7.6) {Krok 3};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (5.3,7.6) {Detail vybraného požadavku REZ-2026-08421 a ověření skladové dostupnosti};
+
+\draw (4.1,4.7) rectangle (18.3,7.3);
+\node[anchor=west] at (4.3,6.9) {\textbf{1. Catering: Coffee Break Standard} -- Požadováno: \textbf{8 porcí} (1 200 Kč) | Kapacita kuchyně: \textbf{DOSTUPNÉ}};
+\node[anchor=west] at (4.3,6.35) {\textbf{2. Přenosná videokonferenční sada} -- Požadováno: \textbf{1 ks} (500 Kč) | Sklad Budova A: \textbf{1 ks volný (OK)}};
+\node[anchor=west] at (4.3,5.8) {\textbf{Poznámka organizátora:} \textit{„Prosím o přípravu 15 min předem a 1x bezlepkovou variantu.“}};
+
+\draw (4.3,5.45) -- (18.1,5.45);
+\node[stepbadge, anchor=west] at (4.3,5.05) {Krok 4};
+\node[btnapprove] at (8.3,5.05) {Schválit služby (Krok 5 a 6)};
+\node[btnreject] at (14.5,5.05) {Stornovat objednávku služeb (Krok 4.1)};
+
+
+% ================= VYSLEDEK PO SCHVALENI (Vlevo dole - Krok 5 a 6) =================
+\draw[window] (0,0) rectangle (8.8,3.6);
+\draw[titlebar] (0,3.0) rectangle (8.8,3.6);
+\node[anchor=west] at (0.2,3.3) {\textbf{Stav po schválení (Hlavní průběh)}};
+
+\node[stepbadge, anchor=west] at (0.2,2.55) {Krok 5--6};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (1.8,2.55) {Potvrzení a odečtení kapacity skladu};
+
+\node[anchor=west, text width=8.2cm] at (0.2,1.25) {
+    -- Stav položek v DB změněn na \texttt{SCHVALENO}. \\
+    -- Odečten 1 ks videokonferenční sady z volné kapacity. \\
+    -- Požadavek zařazen do denního rozpisu přípravy místností a organizátorovi odeslána potvrzovací notifikace.
+};
+
+
+% ================= MODALNI DIALOG ZAMITNUTI (Vpravo dole - Krok 4.1 az 4.5) =================
+\draw[window] (9.6,0) rectangle (18.6,3.6);
+\draw[titlebar] (9.6,3.0) rectangle (18.6,3.6);
+\node[anchor=west] at (9.8,3.3) {\textbf{Modální dialog: Zamítnutí služeb (REZ-2026-08421)}};
+
+\node[stepbadge, anchor=west] at (9.8,2.55) {Krok 4.2--4.3};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries] at (11.8,2.55) {Povinný důvod zamítnutí pro organizátora:};
+
+\draw[input] (9.8,1.05) rectangle (18.4,2.2);
+\node[anchor=west, text width=8.2cm] at (10.0,1.62) {Kapacita interní kuchyně je v dopoledních hodinách vyčerpána. Místnost A-204 zůstává rezervována, catering prosím zajistěte vlastní cestou.};
+
+\node[btn] at (10.8,0.5) {Zrušit};
+\node[btnapprove] at (15.2,0.5) {Potvrdit storno (Krok 4.4 -- ZAMITNUTO)};
+
+% Rovne svisle sipky bez krizeni
+\draw[flowarrow] (6.8,4.7) -- node[left, font=\tiny\sffamily\bfseries]{Krok 5 (Schválení)} (6.8,3.6);
+\draw[flowarrow] (14.5,4.7) -- node[right, font=\tiny\sffamily\bfseries]{Krok 4.1 (Storno)} (14.5,3.6);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvence obrazovek desktopového UI (WPF) pro případ užití UC 10 -- Schválení požadavku na nadstandardní služby}
+\label{fig:ui_uc10}
+\end{figure}
+
+\textbf{Popis prvků a návaznosti na kroky případu užití UC 10:}
+\begin{itemize}
+    \item \textbf{Hlavní okno WPF klienta (Nahoře -- Kroky 1 až 4):} Rozděleno na levý navigační panel modulů, horní tabulku (\texttt{DataGrid}) čekajících požadavků (\textbf{Krok 1 a 2}) a spodní panel detailu vybrané objednávky (\textbf{Krok 3}), kde pracovník recepce vidí stav skladu i poznámku organizátora a volí akci (\textbf{Krok 4}).
+    \item \textbf{Výsledek schválení (Vlevo dole -- Kroky 5 a 6):} Po kliknutí na \textit{Schválit služby} systém změní stav na \texttt{SCHVALENO}, odečte alokovanou techniku ze skladu a zařadí úkol do denního rozpisu přípravy.
+    \item \textbf{Modální dialog zamítnutí (Vpravo dole -- Alternativní průběh 4.1 až 4.5):} Vyvolá se při stisku tlačítka \textit{Stornovat objednávku služeb}. Obsahuje povinné textové pole (\texttt{TextBox}, max. 120 znaků) pro zadání důvodu zamítnutí; samotná rezervace místnosti \textbf{A-204} zůstává nedotčena ve stavu \texttt{POTVRZENA}.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% ARTEFAKT 5: NÁVRH DOMÉNOVÉHO MODELU
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 5: Návrh doménového modelu}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.2cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 5: Návrh doménového modelu} \\
+    \vspace{0.3cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \quad | \quad \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\phantomsection
+\addcontentsline{toc}{section}{1. Statický diagram tříd -- Business vrstva (BL)}
+\section*{1. Statický diagram tříd -- Business vrstva (BL)}
+
+Implementační diagram tříd obchodní logiky (BL) vychází z konceptuálního modelu domény v Artefaktu 3 a zachycuje třídy, atributy, metody a návrhové vzory pro všech pět implementovaných případů užití (\textbf{UC 03}, \textbf{UC 04}, \textbf{UC 10}, \textbf{UC 12} a \textbf{UC 17}), včetně autentizace a autorizace.
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    cls/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=black,
+        thick,
+        fill=white,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.2pt
+    },
+    cls2/.style={
+        rectangle split,
+        rectangle split parts=2,
+        draw=black,
+        thick,
+        fill=white,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.2pt
+    },
+    iface/.style={
+        rectangle split,
+        rectangle split parts=2,
+        draw=black,
+        thick,
+        fill=gray!8,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.2pt
+    },
+    assoc/.style={-{Straight Barb[length=2.4mm]}, thick, draw=black},
+    aggr/.style={{Diamond[open, length=3.2mm, width=2mm]}-{Straight Barb[length=2.2mm]}, thick, draw=black},
+    comp/.style={{Diamond[length=3.2mm, width=2mm]}-{Straight Barb[length=2.2mm]}, thick, draw=black},
+    dep/.style={dashed, -{Straight Barb[length=2.4mm]}, thick, draw=black},
+    real/.style={dashed, -{Triangle[open, length=3mm, width=2.4mm]}, thick, draw=black},
+    gen/.style={-{Triangle[open, length=3mm, width=2.4mm]}, thick, draw=black}
+]
+
+% ================= ŘADA 0: SINGLETON, FACADE, BEZPEČNOST =================
+\node[cls, text width=4.8cm] (Audit) at (0.0, 1.0) {
+    \centering\textit{<<Singleton>>} \\ \textbf{AuditLogger}
+    \nodepart{second}
+    - \underline{instance : AuditLogger} \\
+    - lastNumber : int
+    \nodepart{third}
+    + \underline{GetInstance() : AuditLogger} \\
+    + GetNextReservationNumber() : string \\
+    + Log(msg: string) : void
+};
+
+\node[cls, text width=7.2cm] (Facade) at (7.4, 1.0) {
+    \centering\textit{<<Facade>>} \\ \textbf{BookingFacade}
+    \nodepart{second}
+    - storageFactory : IDataStorageFactory \\
+    - relokaceStrategie : IRelocationStrategy \\
+    - aktualniUzivatel : Uzivatel
+    \nodepart{third}
+    + Prihlasit(username: string, heslo: string) : bool \\
+    + NajitVolneMistnosti(budId: int, kap: int, od: DateTime, doCas: DateTime) : List<Mistnost> \\
+    + VytvoritRezervaci(mistId: int, od: DateTime, doCas: DateTime, osob: int, ucel: string) : Rezervace \\
+    + ObjednatSluzby(rezId: int, polozky: List<PolozkaSluzby>) : void \\
+    + NacistCekajiciSluzby() : List<RezervaceDetailDto> \\
+    + SchvalitSluzby(rezId: int) : void \\
+    + ZamitnoutSluzby(rezId: int, duvod: string) : void \\
+    + AktivovatServisniRezim(mistId, od, do, duvod) : VysledekServisuDto \\
+    + PotvrditUklid(mistId) / DokoncitUklidSZavadou(...) : VysledekUkliduDto
+};
+
+\node[cls2, text width=4.8cm] (Auth) at (15.0, 1.9) {
+    \centering\textbf{AuthorizationService}
+    \nodepart{second}
+    + EnsureAuthenticated(u: Uzivatel) : void \\
+    + EnsureCanView(u: Uzivatel, r: Rezervace) : void \\
+    + EnsureCanApprove(u: Uzivatel) : void
+};
+
+\node[cls2, text width=4.8cm] (Hasher) at (15.0, -0.3) {
+    \centering\textbf{PasswordHasher}
+    \nodepart{second}
+    + GenerateSalt() : string \\
+    + GetHash(pass: string, salt: string) : string \\
+    + IsPasswordValid(p, h, s: string) : bool
+};
+
+% ================= ŘADA 1: BUDOVA, MISTNOST, ROZMERY =================
+\node[cls, text width=4.8cm] (Budova) at (0.0, -4.4) {
+    \centering\textbf{Budova}
+    \nodepart{second}
+    - id : int \\
+    - nazev : string \\
+    - adresa : string \\
+    - mistnosti : List<Mistnost>
+    \nodepart{third}
+    + NajdiVolneMistnosti(kap: int) : List<Mistnost>
+};
+
+\node[cls, text width=5.6cm] (Mistnost) at (7.4, -4.4) {
+    \centering\textbf{Mistnost}
+    \nodepart{second}
+    - id : int \\
+    - kodMistnosti : string \\
+    - budova : string \\
+    - kapacita : int \\
+    - stavMistnosti : string \\
+    - stavPripravy : string \\
+    - rozmery : Rozmery
+    \nodepart{third}
+    + JeDostupna(od, doCas) : bool \\
+    + AktivovatServisniRezim(od, do, duvod) : void \\
+    + OznacitJakoPripravenou() : void
+};
+
+\node[cls, text width=4.8cm] (Rozmery) at (15.0, -4.4) {
+    \centering\textit{<<ValueObject>>} \\ \textbf{Rozmery}
+    \nodepart{second}
+    - delka : int \\
+    - sirka : int
+    \nodepart{third}
+    + SpocitejPlochu() : int
+};
+
+% ================= ŘADA 2: KATALOG, REZERVACE, OBSERVER =================
+\node[cls, text width=4.8cm] (Katalog) at (0.0, -9.6) {
+    \centering\textbf{KatalogSluzeb}
+    \nodepart{second}
+    - id : int \\
+    - nazev : string \\
+    - kategorie : string \\
+    - jednotkovaCena : decimal \\
+    - dostupnyPocetKusu : int
+    \nodepart{third}
+    + OveritDostupnost(pocet: int) : bool \\
+    + RezervovatKusy(pocet: int) : void
+};
+
+\node[cls, text width=5.8cm] (Rezervace) at (7.4, -9.6) {
+    \centering\textbf{Rezervace}
+    \nodepart{second}
+    - id : int \\
+    - cisloRezervace : string \\
+    - casOd : DateTime \\
+    - casDo : DateTime \\
+    - pocetOsob : int \\
+    - ucelSchuzky : string \\
+    - stav : string \\
+    - polozky : List<PolozkaSluzby>
+    \nodepart{third}
+    + Attach(o: IReservationObserver) : void \\
+    + ZmenStav(novyStav: string) : void \\
+    + PridatPolozku(s: KatalogSluzeb, ks: int) : PolozkaSluzby \\
+    + ZrusitServisem() : string \\
+    + PresunoutDo(nova: Mistnost) : void
+};
+
+\node[iface, text width=4.8cm] (IObs) at (15.0, -8.3) {
+    \centering\textit{<<interface>>} \\ \textbf{IReservationObserver}
+    \nodepart{second}
+    + Update(r: Rezervace) : void
+};
+
+\node[cls2, text width=2.4cm] (EmailObs) at (13.6, -10.8) {
+    \centering\textbf{EmailNotifier}
+    \nodepart{second}
+    + Update(r) : void
+};
+
+\node[cls2, text width=2.7cm] (LedObs) at (16.6, -10.8) {
+    \centering\textbf{PanelLedController}
+    \nodepart{second}
+    + Update(r) : void
+};
+
+% ================= ŘADA 3: POLOZKA, UZIVATEL (+STI), STRATEGY =================
+\node[cls, text width=4.8cm] (Polozka) at (0.0, -14.8) {
+    \centering\textbf{PolozkaSluzby}
+    \nodepart{second}
+    - id : int \\
+    - pocetKusu : int \\
+    - celkovaCena : decimal \\
+    - stavSchvaleni : string \\
+    - komentarRecepce : string
+    \nodepart{third}
+    + Schvalit() : void \\
+    + Zamitnout(duvod: string) : void
+};
+
+\node[cls, text width=5.4cm] (Uzivatel) at (7.4, -14.8) {
+    \centering\textit{<<abstract>>} \\ \textbf{Uzivatel}
+    \nodepart{second}
+    - id : int \\
+    - jmeno : string \\
+    - email : string \\
+    - username : string \\
+    - passwordHash : string \\
+    - passwordSalt : string \\
+    - role : RoleUzivatele
+    \nodepart{third}
+    + GetRezervace(uow) : List<Rezervace>
+};
+
+\node[cls2, text width=2.6cm] (Bezny) at (5.7, -18.2) {
+    \centering\textbf{BeznyUzivatel}
+    \nodepart{second}
+    - oddeleni : string
+};
+
+\node[cls2, text width=3.1cm] (Recepce) at (9.1, -18.2) {
+    \centering\textbf{PracovnikRecepce}
+    \nodepart{second}
+    - pridelenaBudova : string \\
+    - urovenPristupu : int
+};
+
+\node[iface, text width=5.0cm] (IStrategy) at (15.0, -14.0) {
+    \centering\textit{<<interface>>} \\ \textbf{IRelocationStrategy}
+    \nodepart{second}
+    + FindAlternativeRoom(orig, kap, rooms) : Mistnost
+};
+
+\node[cls2, text width=2.7cm] (SameBld) at (13.4, -17.0) {
+    \centering\textbf{SameBuildingStrategy}
+    \nodepart{second}
+    + FindAlternativeRoom()
+};
+
+\node[cls2, text width=2.7cm] (VipStrat) at (16.7, -17.0) {
+    \centering\textbf{VipRelocationStrategy}
+    \nodepart{second}
+    + FindAlternativeRoom()
+};
+
+% ================= SPODNÍ HRANICE (ROZHRANÍ PRO DAL - DIP) =================
+\draw[dashed, thick] (-2.8, -19.8) rectangle (18.4, -23.0);
+\node[anchor=north west, font=\scriptsize\sffamily\bfseries] at (-2.6, -19.95) {Rozhraní pro datovou vrstvu (Dependency Inversion -- implementováno v DAL)};
+
+\node[iface, text width=4.4cm] (IFactory) at (-0.3, -21.7) {
+    \centering\textit{<<interface>>} \textbf{IDataStorageFactory}
+    \nodepart{second}
+    + CreateRezervaceMapper() \\
+    + CreateMistnostMapper() \\
+    + CreateKatalogMapper()
+};
+
+\node[iface, text width=5.0cm] (IRezMap) at (5.0, -21.7) {
+    \centering\textit{<<interface>>} \textbf{IRezervaceMapper}
+    \nodepart{second}
+    + Ulozit(r: Rezervace) : void \\
+    + NajitKolidujici(mId, od, do) : List<Rezervace>
+};
+
+\node[iface, text width=4.6cm] (IMistMap) at (10.4, -21.7) {
+    \centering\textit{<<interface>>} \textbf{IMistnostMapper}
+    \nodepart{second}
+    + NajitVolne(bud, kap, od, do) : List<Mistnost> \\
+    + FindById(id: int) : Mistnost
+};
+
+\node[iface, text width=4.6cm] (IKatMap) at (15.7, -21.7) {
+    \centering\textit{<<interface>>} \textbf{IKatalogSluzebMapper}
+    \nodepart{second}
+    + NacistKatalog() : List<KatalogSluzeb> \\
+    + AktualizovatSklad(s: KatalogSluzeb) : void
+};
+
+% ================= VAZBY =================
+% Facade -> Audit, Auth, Hasher, Mistnost, Factory, Strategy
+\draw[dep] (Facade.west) -- node[above, font=\tiny]{<<uses>>} (Audit.east);
+\draw[dep] (Facade.east |- Auth.west) -- node[above, font=\tiny]{<<uses>>} (Auth.west);
+\draw[dep] (Facade.east |- Hasher.west) -- node[above, font=\tiny]{<<uses>>} (Hasher.west);
+\draw[dep] (Facade.south) -- node[right, font=\tiny, pos=0.45]{<<uses>>} (Mistnost.north);
+\draw[dep] (Facade.south west) -- ++(0, -0.65) -| (-3.2, -21.7) -- (IFactory.west);
+\draw[assoc] (Facade.south east) -- ++(0, -0.65) -| (18.6, -14.0) -- (IStrategy.east);
+
+% Doménové vazby
+\draw[aggr] (Budova.east) -- node[above, font=\tiny]{1 \hspace{1.2cm} 1..*} (Mistnost.west);
+\draw[aggr] (Budova.south) -- node[left, font=\tiny, pos=0.22]{1} node[left, font=\tiny, pos=0.78]{0..*} (Katalog.north);
+\draw[comp] (Mistnost.east) -- node[above, font=\tiny]{1 \hspace{1.3cm} 1} (Rozmery.west);
+\draw[assoc] (Mistnost.south) -- node[left, font=\tiny, pos=0.22]{1} node[left, font=\tiny, pos=0.78]{0..*} (Rezervace.north);
+\draw[comp] (Rezervace.south west) -- node[above, sloped, font=\tiny]{1 \hspace{1.0cm} 0..*} (Polozka.north east);
+\draw[assoc] (Polozka.north) -- node[left, font=\tiny, pos=0.22]{0..*} node[left, font=\tiny, pos=0.78]{1} (Katalog.south);
+\draw[assoc] (Uzivatel.north) -- node[left, font=\tiny, pos=0.22]{1} node[left, font=\tiny, pos=0.78]{0..*} (Rezervace.south);
+
+% Observer vazby
+\draw[assoc] (Rezervace.east |- IObs.west) -- node[above, font=\tiny]{0..*} (IObs.west);
+\draw[real] (EmailObs.north) -- (EmailObs.north |- IObs.south);
+\draw[real] (LedObs.north) -- (LedObs.north |- IObs.south);
+
+% Dědičnost Uzivatel (Generalizace)
+\draw[gen] (Bezny.north) -- (Bezny.north |- Uzivatel.south);
+\draw[gen] (Recepce.north) -- (Recepce.north |- Uzivatel.south);
+
+% Strategy realizace
+\draw[real] (SameBld.north) -- (SameBld.north |- IStrategy.south);
+\draw[real] (VipStrat.north) -- (VipStrat.north |- IStrategy.south);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Statický implementační diagram tříd -- obchodní logika (BL) pro UC 03, UC 04, UC 10, UC 12 a UC 17}
+\label{fig:bl_class_diagram}
+\end{figure}
+
+\textbf{Stručný popis úkolu jednotlivých tříd a rozhraní v BL:}
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Třída / Rozhraní} & \textbf{Úkol a odpovědnost v systému} \\
+\midrule
+\texttt{BookingFacade} & Jednotné vstupní rozhraní pro Web (Razor Pages) i Desktop (WPF). Koordinuje přihlášení, transakce, validace a volání doménových entit i datových mapperů pro všech 5 implementovaných UC (UC 03, 04, 10, 12, 17). \\
+\texttt{AuditLogger} & Singleton zajišťující generování unikátních čísel rezervací (\texttt{REZ-2026-...}) a centrální zápis auditních událostí. \\
+\texttt{AuthorizationService} / \texttt{PasswordHasher} & Bezpečnostní modul BL: hashování hesel se solí (\texttt{SHA-1 + salt}) a kontrola oprávnění podle role před provedením chráněných operací. \\
+\texttt{Budova}, \texttt{Mistnost}, \texttt{Rozmery} & Reprezentují firemní budovy a rezervovatelné prostory včetně jejich plochy, přepínání servisního režimu (UC 12) a stavu přípravy po úklidu (UC 17). \\
+\texttt{Rezervace} & Jádro doménové logiky; hlídá časový interval, spravuje položky služeb (kompozice), servisní zrušení s vygenerováním \texttt{PrioritniToken}, přesun místnosti a notifikuje odběratele (\texttt{IReservationObserver}). \\
+\texttt{KatalogSluzeb}, \texttt{PolozkaSluzby} & Číselník občerstvení a techniky (ukládaný v XML) a objednané položky navázané na rezervaci; hlídají skladovou dostupnost a přechod stavu \texttt{CEKA\_NA\_SCHVALENI} $\to$ \texttt{SCHVALENO} / \texttt{ZAMITNUTO}. \\
+\texttt{DenikUdrzby}, \texttt{TechnickaZavada} & Doménové entity pro UC 17: evidence dokončených úklidů a hlášených technických závad včetně příznaku omezení provozu. \\
+\texttt{Uzivatel} (+ potomci) & Abstraktní entita uživatele s přihlašovacími údaji a rolí; potomci \texttt{BeznyUzivatel}, \texttt{PracovnikRecepce} a \texttt{PracovnikUdrzby} se mapují do DB přes \textit{Single Table Inheritance}. \\
+\texttt{IRelocationStrategy} & Rozhraní algoritmu vyhledání náhradní místnosti při souběhu v UC 03 (\texttt{SameBuildingStrategy}) a při relokaci VIP/probíhající schůzky v UC 12 (\texttt{VipRelocationStrategy}). \\
+\texttt{IReservationObserver} & Rozhraní pro zasílání notifikací (\texttt{EmailNotifier}) a aktualizaci stavu panelu (\texttt{PanelLedController}) při změně stavu rezervace. \\
+\texttt{IDataStorageFactory}, \texttt{I*Mapper} & Rozhraní definovaná v BL (Dependency Inversion: \texttt{IRezervaceMapper}, \texttt{IMistnostMapper}, \texttt{IUdrzbaMapper}, \texttt{IKatalogSluzebMapper}) pro oddělení doménové logiky od MS SQL a XML úložiště. \\
+\bottomrule
+\end{tabularx}
+\caption{Přehled odpovědností tříd v obchodní vrstvě (BL)}
+\label{tab:bl_classes}
+\end{table}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{section}{2. Samostatný diagram datové vrstvy (DAL)}
+\section*{2. Samostatný diagram datové vrstvy (DAL)}
+
+Datová vrstva (DAL) je zcela oddělena od obchodních pravidel a obsahuje výhradně metody pro čtení, zápis, mapování objektů, transakční správu a práci se soubory. Obrázek \ref{fig:dal_class_diagram} ukazuje realizaci přístupu ke dvěma úložištím: relační databázi MS SQL Server (\texttt{SqlRezervaceMapper}, \texttt{UnitOfWork}, \texttt{IdentityMap}, \texttt{DatabaseConnection}, \texttt{RezervaceDetailDto}) a souborovému úložišti XML (\texttt{XmlKatalogSluzebMapper}, \texttt{XmlStorageContext}) s využitím vzoru \textit{Abstract Factory}.
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    cls/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=black,
+        thick,
+        fill=white,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.8pt
+    },
+    cls2/.style={
+        rectangle split,
+        rectangle split parts=2,
+        draw=black,
+        thick,
+        fill=white,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.8pt
+    },
+    iface/.style={
+        rectangle split,
+        rectangle split parts=2,
+        draw=black,
+        thick,
+        fill=gray!8,
+        font=\scriptsize\sffamily,
+        align=left,
+        inner sep=3.8pt
+    },
+    assoc/.style={-{Straight Barb[length=2.4mm]}, thick, draw=black},
+    dep/.style={dashed, -{Straight Barb[length=2.4mm]}, thick, draw=black},
+    real/.style={dashed, -{Triangle[open, length=3mm, width=2.4mm]}, thick, draw=black}
+]
+
+% Rozhraní z BL (Řada 0)
+\node[iface, text width=5.4cm] (IFac) at (-1.8, 0.2) {
+    \centering\textit{<<interface>>} \textbf{IDataStorageFactory} \textit{(BL)}
+    \nodepart{second}
+    + CreateRezervaceMapper() : IRezervaceMapper \\
+    + CreateMistnostMapper() : IMistnostMapper \\
+    + CreateKatalogMapper() : IKatalogSluzebMapper
+};
+
+\node[iface, text width=6.6cm] (IRez) at (5.2, 0.2) {
+    \centering\textit{<<interface>>} \textbf{IRezervaceMapper} \textit{(BL)}
+    \nodepart{second}
+    + Ulozit(r: Rezervace, tx: SqlTransaction) : void \\
+    + NajitDleId(id: int) : Rezervace \\
+    + NajitKolidujici(mId: int, od, do) : List<Rezervace> \\
+    + NacistCekajiciSluzbyDto() : List<RezervaceDetailDto>
+};
+
+\node[iface, text width=5.8cm] (IKat) at (12.6, 0.2) {
+    \centering\textit{<<interface>>} \textbf{IKatalogSluzebMapper} \textit{(BL)}
+    \nodepart{second}
+    + NacistKatalog() : List<KatalogSluzeb> \\
+    + NajitDleId(id: int) : KatalogSluzeb \\
+    + AktualizovatSklad(s: KatalogSluzeb) : void
+};
+
+% Konkrétní továrny a mappery (Řada 1)
+\node[cls2, text width=5.4cm] (SqlFac) at (-1.8, -4.4) {
+    \centering\textbf{SqlStorageFactory}
+    \nodepart{second}
+    + CreateRezervaceMapper() : IRezervaceMapper \\
+    + CreateMistnostMapper() : IMistnostMapper \\
+    + CreateKatalogMapper() : IKatalogSluzebMapper
+};
+
+\node[cls, text width=6.6cm] (SqlMap) at (5.2, -4.8) {
+    \centering\textbf{SqlRezervaceMapper}
+    \nodepart{second}
+    - db : DatabaseConnection \\
+    - map : IdentityMap
+    \nodepart{third}
+    + Ulozit(r: Rezervace, tx: SqlTransaction) : void \\
+    + NajitDleId(id: int) : Rezervace \\
+    + NajitKolidujici(mId: int, od, do) : List<Rezervace> \\
+    + NacistCekajiciSluzbyDto() : List<RezervaceDetailDto> \\
+    - MapRowToRezervace(row: DataRow) : Rezervace
+};
+
+\node[cls, text width=5.8cm] (XmlMap) at (12.6, -4.8) {
+    \centering\textbf{XmlKatalogSluzebMapper}
+    \nodepart{second}
+    - xmlContext : XmlStorageContext
+    \nodepart{third}
+    + NacistKatalog() : List<KatalogSluzeb> \\
+    + NajitDleId(id: int) : KatalogSluzeb \\
+    + AktualizovatSklad(s: KatalogSluzeb) : void \\
+    - MapElementToKatalog(el: XElement) : KatalogSluzeb
+};
+
+% Infrastruktura DAL (Řada 2)
+\node[cls, text width=5.4cm] (UoW) at (-1.8, -10.3) {
+    \centering\textbf{UnitOfWork}
+    \nodepart{second}
+    - db : DatabaseConnection \\
+    - map : IdentityMap
+    \nodepart{third}
+    + RegisterNew(e: BaseEntity) : void \\
+    + RegisterModified(e: BaseEntity) : void \\
+    + Commit() : void
+};
+
+\node[cls, text width=5.2cm] (DbConn) at (4.0, -10.3) {
+    \centering\textbf{DatabaseConnection}
+    \nodepart{second}
+    - connectionString : string \\
+    - connection : SqlConnection
+    \nodepart{third}
+    + Open() : SqlConnection \\
+    + BeginTransaction() : SqlTransaction \\
+    + ExecuteQuery(sql, p) : DataTable
+};
+
+\node[cls2, text width=4.4cm] (Dto) at (9.3, -10.3) {
+    \centering\textit{<<DTO>>} \\ \textbf{RezervaceDetailDto}
+    \nodepart{second}
+    + RezervaceId : int \\
+    + KodMistnosti : string \\
+    + JmenoOrganizatora : string \\
+    + CasOd / CasDo : DateTime \\
+    + PocetPolozek : int \\
+    + CelkovaCena : decimal
+};
+
+\node[cls, text width=5.0cm] (XmlCtx) at (14.4, -10.3) {
+    \centering\textbf{XmlStorageContext}
+    \nodepart{second}
+    - filePath : string \\
+    - xsdSchemaPath : string
+    \nodepart{third}
+    + LoadDocument() : XDocument \\
+    + SaveDocument(doc) : void \\
+    + ValidateSchema(doc) : bool
+};
+
+% Vazby
+\draw[real] (SqlFac.north) -- (IFac.south);
+\draw[real] (SqlMap.north) -- (IRez.south);
+\draw[real] (XmlMap.north) -- (IKat.south);
+\draw[dep] (SqlFac.east) -- node[above, font=\tiny]{<<creates>>} (SqlFac.east -| SqlMap.west);
+\draw[assoc] (UoW.east) -- node[above, font=\tiny]{1} (DbConn.west);
+\draw[assoc] (SqlMap.south) ++(-1.2, 0) -- node[left, font=\tiny]{1} (DbConn.north);
+\draw[dep] (SqlMap.south) ++(1.6, 0) -- node[right, font=\tiny]{<<creates>>} (Dto.north west);
+\draw[assoc] (XmlMap.south) ++(1.2, 0) -- node[right, font=\tiny]{1} (XmlCtx.north);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Ukázka implementace datové vrstvy (DAL): MS SQL Mapper, Unit of Work, DTO a XML Mapper}
+\label{fig:dal_class_diagram}
+\end{figure}
+
+\textbf{Popis prvků datové vrstvy:}
+\begin{itemize}
+    \item \texttt{SqlRezervaceMapper} implementuje rozhraní \texttt{IRezervaceMapper} a převádí doménový objekt \texttt{Rezervace} včetně kolekce \texttt{PolozkaSluzby} do tabulek MS SQL (\texttt{Rezervace}, \texttt{PolozkaSluzby}). Analogický \texttt{SqlUzivatelMapper} ukládá dědičnost \texttt{Uzivatel} (\texttt{BeznyUzivatel}, \texttt{PracovnikRecepce}) vzorem \textit{Single Table Inheritance}. Všechny SQL příkazy používají parametrizované dotazy proti SQL Injection.
+    \item \texttt{UnitOfWork}, \texttt{IdentityMap} a \texttt{DatabaseConnection} zapouzdřují připojení k MS SQL, transakce (\texttt{SqlTransaction}) pro atomickou kontrolu souběhu v UC 03 a uložení služeb v UC 04 a brání opakovanému načítání téže entity z DB.
+    \item \texttt{RezervaceDetailDto} sdružuje atributy z více tabulek (\texttt{Rezervace}, \texttt{Mistnost}, \texttt{Uzivatel}, \texttt{PolozkaSluzby}) do ploché struktury pro tabulku fronty čekajících služeb v desktopovém WPF klientovi (UC 10).
+    \item \texttt{XmlKatalogSluzebMapper} a \texttt{XmlStorageContext} realizují druhé datové úložiště pro katalog doplňkových služeb a sledování volných kusů na skladě (UC 04 a UC 10) v souboru XML validovaném XSD schématem.
+\end{itemize}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{section}{3. Sekvenční diagramy vybraných případů užití}
+\section*{3. Sekvenční diagramy vybraných případů užití}
+
+Sekvenční diagramy zachycují kompletní průběh všech tří vybraných případů užití (UC 03, UC 04 a UC 10) napříč prezentační, obchodní i datovou vrstvou včetně alternativních scénářů.
+
+\phantomsection
+\addcontentsline{toc}{subsection}{3.1 Sekvenční diagram: UC 03 -- Vytvoření rezervace místnosti}
+\subsection*{3.1 Sekvenční diagram: UC 03 -- Vytvoření rezervace místnosti}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    lifeline/.style={draw=black, thick, fill=white, minimum width=2.9cm, minimum height=0.8cm, align=center},
+    msg/.style={-{Stealth[length=2.2mm]}, thick, draw=black},
+    ret/.style={dashed, -{Straight Barb[length=2.2mm]}, thick, draw=black},
+    act/.style={draw=black, fill=gray!15, thick},
+    lbl/.style={above, fill=white, inner sep=1pt}
+]
+
+% Účastníci
+\node[lifeline] (U) at (0.0, 0) {\textbf{Běžný uživatel}};
+\node[lifeline] (UI) at (4.2, 0) {\textbf{:WebUI} \\ \textit{(Razor Pages)}};
+\node[lifeline] (BL) at (8.6, 0) {\textbf{:BookingFacade} \\ \textit{(BL)}};
+\node[lifeline] (MIST) at (13.2, 0) {\textbf{:SqlMistnostMapper} \\ \textit{(DAL)}};
+\node[lifeline] (REZ) at (17.8, 0) {\textbf{:SqlRezervaceMapper} \\ \textit{(DAL)}};
+
+% Čáry života
+\draw[dashed] (U.south) -- (0.0, -14.4);
+\draw[dashed] (UI.south) -- (4.2, -14.4);
+\draw[dashed] (BL.south) -- (8.6, -14.4);
+\draw[dashed] (MIST.south) -- (13.2, -14.4);
+\draw[dashed] (REZ.south) -- (17.8, -14.4);
+
+% Aktivační boxy
+\draw[act] (4.05, -1.0) rectangle (4.35, -13.9);
+\draw[act] (8.45, -3.1) rectangle (8.75, -5.3);
+\draw[act] (8.45, -7.2) rectangle (8.75, -13.4);
+\draw[act] (13.05, -3.6) rectangle (13.35, -4.7);
+\draw[act] (17.65, -7.7) rectangle (17.95, -12.8);
+
+% Vyhledání volných místností
+\draw[msg] (0.0, -1.2) -- node[lbl]{1: Otevřít novou rezervaci} (4.05, -1.2);
+\draw[ret] (4.05, -1.9) -- node[lbl]{2: Zobrazit vyhledávací formulář} (0.0, -1.9);
+\draw[msg] (0.0, -2.7) -- node[lbl]{3: Zadat budovu, čas, kapacitu} (4.05, -2.7);
+\draw[msg] (4.35, -3.2) -- node[lbl]{4: NajitVolneMistnosti(...)} (8.45, -3.2);
+\draw[msg] (8.75, -3.7) -- node[lbl]{5: NajitVolne(bud, kap, od, do)} (13.05, -3.7);
+\draw[ret] (13.05, -4.5) -- node[lbl]{6: List<Mistnost>} (8.75, -4.5);
+\draw[ret] (8.45, -5.1) -- node[lbl]{7: dostupné místnosti} (4.35, -5.1);
+\draw[ret] (4.05, -5.8) -- node[lbl]{8: Zobrazit výběr volných místností} (0.0, -5.8);
+
+% Potvrzení výběru a transakční kontrola kolizí
+\draw[msg] (0.0, -6.6) -- node[lbl]{9: Vybrat místnost, účel a potvrdit} (4.05, -6.6);
+\draw[msg] (4.35, -7.3) -- node[lbl]{10: VytvoritRezervaci(...)} (8.45, -7.3);
+\draw[msg] (8.75, -7.9) -- node[lbl]{11: BeginTx() + NajitKolidujici(...)} (17.65, -7.9);
+
+% ALT rámeček
+\draw[thick] (-0.8, -8.5) rectangle (19.0, -14.1);
+\draw[thick, fill=gray!15] (-0.8, -8.5) rectangle (0.8, -9.05);
+\node at (0.0, -8.78) {\textbf{alt}};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -8.78) {[Místnost je v transakci stále volná]};
+
+\draw[msg] (8.75, -9.5) -- node[lbl]{12a: Ulozit(rezervace [POTVRZENA]) + Commit()} (17.65, -9.5);
+\draw[ret] (8.45, -10.3) -- node[lbl]{13a: Rezervace (ID, POTVRZENA)} (4.35, -10.3);
+\draw[ret] (4.05, -11.0) -- node[lbl]{14a: Zobrazit potvrzení a ID} (0.0, -11.0);
+
+% Oddělovač ALT
+\draw[dashed, thick] (-0.8, -11.45) -- (19.0, -11.45);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -11.8) {[Kolize -- souběh požadavků (místnost obsazena)]};
+
+\draw[msg] (8.75, -12.4) -- node[lbl]{12b: Rollback() + SameBuildingStrategy.FindAlternativeRoom()} (17.65, -12.4);
+\draw[ret] (8.45, -13.1) -- node[lbl]{13b: Nabídka náhradní místnosti / času} (4.35, -13.1);
+\draw[ret] (4.05, -13.7) -- node[lbl]{14b: Zobrazit varování a náhrady} (0.0, -13.7);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvenční diagram případu užití UC 03 -- Vytvoření rezervace místnosti}
+\label{fig:seq_uc03}
+\end{figure}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{subsection}{3.2 Sekvenční diagram: UC 04 -- Objednání nadstandardních služeb a vybavení}
+\subsection*{3.2 Sekvenční diagram: UC 04 -- Objednání nadstandardních služeb a vybavení}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    lifeline/.style={draw=black, thick, fill=white, minimum width=2.9cm, minimum height=0.8cm, align=center},
+    msg/.style={-{Stealth[length=2.2mm]}, thick, draw=black},
+    ret/.style={dashed, -{Straight Barb[length=2.2mm]}, thick, draw=black},
+    act/.style={draw=black, fill=gray!15, thick},
+    lbl/.style={above, fill=white, inner sep=1pt}
+]
+
+% Účastníci
+\node[lifeline] (U) at (0.0, 0) {\textbf{Běžný uživatel}};
+\node[lifeline] (UI) at (4.2, 0) {\textbf{:WebUI} \\ \textit{(Razor Pages)}};
+\node[lifeline] (BL) at (8.6, 0) {\textbf{:BookingFacade} \\ \textit{(BL)}};
+\node[lifeline] (XML) at (13.3, 0) {\textbf{:XmlKatalogSluzebMapper} \\ \textit{(DAL -- XML)}};
+\node[lifeline] (SQL) at (18.0, 0) {\textbf{:SqlRezervaceMapper} \\ \textit{(DAL -- SQL)}};
+
+% Čáry života
+\draw[dashed] (U.south) -- (0.0, -13.8);
+\draw[dashed] (UI.south) -- (4.2, -13.8);
+\draw[dashed] (BL.south) -- (8.6, -13.8);
+\draw[dashed] (XML.south) -- (13.3, -13.8);
+\draw[dashed] (SQL.south) -- (18.0, -13.8);
+
+% Aktivační boxy
+\draw[act] (4.05, -1.0) rectangle (4.35, -13.3);
+\draw[act] (8.45, -1.6) rectangle (8.75, -3.9);
+\draw[act] (8.45, -6.0) rectangle (8.75, -12.9);
+\draw[act] (13.15, -2.1) rectangle (13.45, -3.2);
+\draw[act] (17.85, -7.8) rectangle (18.15, -9.2);
+
+% Načtení katalogu z XML
+\draw[msg] (0.0, -1.1) -- node[lbl]{1: Zvolit doplňkové služby} (4.05, -1.1);
+\draw[msg] (4.35, -1.7) -- node[lbl]{2: NacistKatalogSluzeb()} (8.45, -1.7);
+\draw[msg] (8.75, -2.2) -- node[lbl]{3: NacistKatalog() [XML + XSD]} (13.15, -2.2);
+\draw[ret] (13.15, -3.0) -- node[lbl]{4: List<KatalogSluzeb>} (8.75, -3.0);
+\draw[ret] (8.45, -3.7) -- node[lbl]{5: dostupný katalog služeb} (4.35, -3.7);
+\draw[ret] (4.05, -4.4) -- node[lbl]{6: Zobrazit formulář služeb} (0.0, -4.4);
+
+% Výběr položek a validace skladu
+\draw[msg] (0.0, -5.4) -- node[lbl]{7: Vybrat položky, počty a odeslat} (4.05, -5.4);
+\draw[msg] (4.35, -6.1) -- node[lbl]{8: ObjednatSluzby(rezId, polozky)} (8.45, -6.1);
+
+% ALT rámeček
+\draw[thick] (-0.8, -6.8) rectangle (19.2, -13.5);
+\draw[thick, fill=gray!15] (-0.8, -6.8) rectangle (0.8, -7.35);
+\node at (0.0, -7.08) {\textbf{alt}};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -7.08) {[Požadované počty jsou dostupné na skladě]};
+
+\draw[msg] (8.75, -7.9) -- node[lbl]{9a: Ulozit(rezervace + polozky [CEKA\_NA\_SCHVALENI])} (17.85, -7.9);
+\draw[ret] (17.85, -8.7) -- node[lbl]{10a: Commit OK} (8.75, -8.7);
+\draw[ret] (8.45, -9.4) -- node[lbl]{11a: Rekapitulace (místnost POTVRZENA, služby čekají)} (4.35, -9.4);
+\draw[ret] (4.05, -10.1) -- node[lbl]{12a: Zobrazit rekapitulaci} (0.0, -10.1);
+
+% Oddělovač ALT
+\draw[dashed, thick] (-0.8, -10.55) -- (19.2, -10.55);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -10.9) {[Překročen skladový limit položky (kroky 4.1--4.5)]};
+
+\draw[ret] (8.45, -11.7) -- node[lbl]{9b: Chyba kapacity + dostupné maximum} (4.35, -11.7);
+\draw[ret] (4.05, -12.4) -- node[lbl]{10b: Zobrazit upozornění a nabídnout snížení} (0.0, -12.4);
+\draw[msg] (0.0, -13.1) -- node[lbl]{11b: Upravit množství na maximum a potvrdit} (4.05, -13.1);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvenční diagram případu užití UC 04 -- Objednání nadstandardních služeb a vybavení}
+\label{fig:seq_uc04}
+\end{figure}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{subsection}{3.3 Sekvenční diagram: UC 10 -- Schválení požadavku na nadstandardní služby}
+\subsection*{3.3 Sekvenční diagram: UC 10 -- Schválení požadavku na nadstandardní služby}
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    lifeline/.style={draw=black, thick, fill=white, minimum width=2.9cm, minimum height=0.8cm, align=center},
+    msg/.style={-{Stealth[length=2.2mm]}, thick, draw=black},
+    ret/.style={dashed, -{Straight Barb[length=2.2mm]}, thick, draw=black},
+    act/.style={draw=black, fill=gray!15, thick},
+    lbl/.style={above, fill=white, inner sep=1pt}
+]
+
+% Účastníci
+\node[lifeline] (R) at (0.0, 0) {\textbf{Pracovník recepce}};
+\node[lifeline] (UI) at (4.2, 0) {\textbf{:DesktopUI} \\ \textit{(WPF .NET 8)}};
+\node[lifeline] (BL) at (8.6, 0) {\textbf{:BookingFacade} \\ \textit{(BL)}};
+\node[lifeline] (SQL) at (13.3, 0) {\textbf{:SqlRezervaceMapper} \\ \textit{(DAL -- SQL)}};
+\node[lifeline] (XML) at (18.0, 0) {\textbf{:XmlKatalogSluzebMapper} \\ \textit{(DAL -- XML)}};
+
+% Čáry života
+\draw[dashed] (R.south) -- (0.0, -14.4);
+\draw[dashed] (UI.south) -- (4.2, -14.4);
+\draw[dashed] (BL.south) -- (8.6, -14.4);
+\draw[dashed] (SQL.south) -- (13.3, -14.4);
+\draw[dashed] (XML.south) -- (18.0, -14.4);
+
+% Aktivační boxy
+\draw[act] (4.05, -1.0) rectangle (4.35, -13.9);
+\draw[act] (8.45, -1.6) rectangle (8.75, -3.9);
+\draw[act] (8.45, -6.2) rectangle (8.75, -8.8);
+\draw[act] (8.45, -11.4) rectangle (8.75, -13.4);
+
+% Načtení fronty požadavků
+\draw[msg] (0.0, -1.1) -- node[lbl]{1: Otevřít frontu služeb} (4.05, -1.1);
+\draw[msg] (4.35, -1.7) -- node[lbl]{2: NacistCekajiciSluzby()} (8.45, -1.7);
+\draw[msg] (8.75, -2.3) -- node[lbl]{3: NacistCekajiciSluzbyDto()} (13.3, -2.3);
+\draw[ret] (13.3, -3.1) -- node[lbl]{4: List<RezervaceDetailDto>} (8.75, -3.1);
+\draw[ret] (8.45, -3.8) -- node[lbl]{5: seznam čekajících objednávek} (4.35, -3.8);
+\draw[ret] (4.05, -4.4) -- node[lbl]{6: Zobrazit frontu a detail} (0.0, -4.4);
+
+% ALT rámeček
+\draw[thick] (-0.8, -5.0) rectangle (19.2, -14.1);
+\draw[thick, fill=gray!15] (-0.8, -5.0) rectangle (0.8, -5.55);
+\node at (0.0, -5.28) {\textbf{alt}};
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -5.28) {[Sklad a catering dostupné -- Schválení]};
+
+\draw[msg] (0.0, -6.0) -- node[lbl]{7a: Kliknout „Schválit služby“} (4.05, -6.0);
+\draw[msg] (4.35, -6.5) -- node[lbl]{8a: SchvalitSluzby(rezId)} (8.45, -6.5);
+\draw[msg] (8.75, -7.1) -- node[lbl]{9a: Ulozit(rezervace [SCHVALENO])} (13.3, -7.1);
+\draw[msg] (8.75, -7.9) -- node[lbl]{10a: AktualizovatSklad(polozky) [XML]} (18.0, -7.9);
+\draw[ret] (4.05, -8.7) -- node[lbl]{11a: Zobrazit potvrzení schválení} (0.0, -8.7);
+
+% Oddělovač ALT
+\draw[dashed, thick] (-0.8, -9.2) -- (19.2, -9.2);
+\node[anchor=west, font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1pt] at (1.0, -9.55) {[Nedostatečná kapacita -- Zamítnutí služeb]};
+
+\draw[msg] (0.0, -10.1) -- node[lbl]{7b: Kliknout „Stornovat služby“} (4.05, -10.1);
+\draw[ret] (4.05, -10.7) -- node[lbl]{8b: Zobrazit dialog pro povinný důvod} (0.0, -10.7);
+\draw[msg] (0.0, -11.3) -- node[lbl]{9b: Zadat důvod a potvrdit} (4.05, -11.3);
+\draw[msg] (4.35, -11.8) -- node[lbl]{10b: ZamitnoutSluzby(rezId, duvod)} (8.45, -11.8);
+\draw[msg] (8.75, -12.5) -- node[lbl]{11b: Ulozit(rezervace [ZAMITNUTO, komentář])} (13.3, -12.5);
+\draw[ret] (4.05, -13.5) -- node[lbl]{12b: Potvrdit storno (místnost zůstává)} (0.0, -13.5);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Sekvenční diagram případu užití UC 10 -- Schválení požadavku na nadstandardní služby}
+\label{fig:seq_uc10}
+\end{figure}
+
+\phantomsection
+\addcontentsline{toc}{section}{4. Krátký popis použitých návrhových vzorů v doménovém modelu}
+\section*{4. Krátký popis použitých návrhových vzorů v doménovém modelu}
+
+V navrženém doménovém modelu a datové vrstvě jsou uplatněny následující vzory, které jsou přímo promítnuty do implementace v C\#:
+
+\begin{itemize}
+    \item \textbf{Domain Model (EA):} Obchodní pravidla (kontrola dostupnosti místnosti, výpočet plochy v \texttt{Rozmery}, přidávání a schvalování služeb v \texttt{PolozkaSluzby}) jsou zapouzdřena v doménových entitách, nikoliv v datové vrstvě.
+    \item \textbf{Data Mapper + Dependency Inversion + STI (EA):} Rozhraní mapperů (\texttt{IRezervaceMapper}, \texttt{IMistnostMapper}, \texttt{IKatalogSluzebMapper}) jsou definována v BL, zatímco konkrétní implementace pro MS SQL a XML leží v DAL. Dědičnost \texttt{Uzivatel} se ukládá vzorem \textit{Single Table Inheritance}.
+    \item \textbf{Unit of Work + Identity Map + Lazy Load (EA):} Zajišťují atomické databázové transakce, cachování načtených entit v rámci transakce a líné načítání kolekcí.
+    \item \textbf{DTO (EA):} Třída \texttt{RezervaceDetailDto} sdružuje data z více tabulek pro efektivní zobrazení fronty schvalování v WPF klientovi (UC 10).
+    \item \textbf{Abstract Factory (GoF):} Rozhraní \texttt{IDataStorageFactory} odděluje vytváření SQL a XML mapperů od obchodní logiky.
+    \item \textbf{Singleton (GoF):} Třída \texttt{AuditLogger} garantuje jedinou sdílenou instanci pro číslování rezervací a auditní log.
+    \item \textbf{Facade (GoF):} Třída \texttt{BookingFacade} zapouzdřuje všech 5 implementovaných scénářů (UC 03, UC 04, UC 10, UC 12 a UC 17) za jednotné rozhraní pro webové i desktopové UI.
+    \item \textbf{Observer (GoF):} Rozhraní \texttt{IReservationObserver} (\texttt{EmailNotifier}, \texttt{PanelLedController}) odděluje změnu stavu rezervace od rozesílání notifikací.
+    \item \textbf{Strategy (GoF):} Rozhraní \texttt{IRelocationStrategy} (\texttt{SameBuildingStrategy} pro UC 03, \texttt{VipRelocationStrategy} pro UC 12) umožňuje dynamicky měnit algoritmus hledání náhradní místnosti.
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+% ARTEFAKT 6: POPIS ARCHITEKTURY SYSTÉMU
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{part}{Artefakt 6: Popis architektury systému}
+
+\begin{center}
+    \Large\textbf{Informační systém pro správu rezervací místností} \\
+    \vspace{0.2cm}
+    \large\textit{Předmět: Vývoj informačních systémů (VIS) -- Artefakt 6: Popis architektury systému} \\
+    \vspace{0.3cm}
+    \textbf{Autor:} Vojtěch Špalt (SPA0202) \quad | \quad \textbf{Instituce:} VŠB-TUO
+\end{center}
+
+\phantomsection
+\addcontentsline{toc}{section}{1. Diagram komponent (UML 2.0)}
+\section*{1. Diagram komponent (UML 2.0)}
+
+Diagram komponent zachycuje statické členění implementované části systému podle třívrstvé architektury na prezentační vrstvu (PL -- dvě uživatelská rozhraní), vrstvu obchodní logiky (BL), datovou vrstvu (DAL) a dvě fyzická úložiště (MS SQL Server a XML). Komponenty jsou propojeny poskytovanými (kulička) a požadovanými (půlkruh) rozhraními dle normy UML 2.0.
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    comp/.style={
+        draw=black,
+        thick,
+        fill=white,
+        minimum width=3.9cm,
+        minimum height=1.35cm,
+        align=center,
+        inner sep=4pt
+    },
+    layerbox/.style={
+        draw=black,
+        thick,
+        dashed,
+        fill=gray!5
+    }
+]
+
+% ================= VRSTVA 1: PREZENTAČNÍ VRSTVA (PL) =================
+\draw[layerbox] (-0.6, 0.2) rectangle (17.8, 2.7);
+\node[anchor=north west, font=\scriptsize\sffamily\bfseries] at (-0.4, 2.6) {Prezentační vrstva (PL)};
+
+\node[comp, minimum width=5.0cm] (WebApp) at (4.0, 1.2) {\textit{<<component>>} \\ \textbf{Web App} \\ (ASP.NET Core Razor Pages)};
+\node[comp, minimum width=5.0cm] (DeskApp) at (13.0, 1.2) {\textit{<<component>>} \\ \textbf{Desktop App} \\ (WPF .NET 8)};
+
+% Ikony komponent PL
+\foreach \n in {WebApp, DeskApp} {
+    \draw[fill=white] ([xshift=-3.6mm, yshift=-1.4mm]\n.north east) rectangle ([xshift=-1.2mm, yshift=-4.4mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-2.0mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-2.7mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-3.2mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-3.9mm]\n.north east);
+}
+
+% ================= VRSTVA 2: BUSINESS VRSTVA (BL) =================
+\draw[layerbox] (-0.6, -4.4) rectangle (17.8, -1.6);
+\node[anchor=north west, font=\scriptsize\sffamily\bfseries] at (-0.4, -1.7) {Business vrstva (BL)};
+
+\node[comp, minimum width=3.8cm] (BLRez) at (1.7, -3.1) {\textit{<<component>>} \\ \textbf{Správa rezervací} \\ (BookingFacade)};
+\node[comp, minimum width=3.8cm] (BLSluz) at (6.3, -3.1) {\textit{<<component>>} \\ \textbf{Katalog a schvalování} \\ \textbf{služeb}};
+\node[comp, minimum width=3.8cm] (BLMist) at (10.9, -3.1) {\textit{<<component>>} \\ \textbf{Správa budov} \\ \textbf{a místností}};
+\node[comp, minimum width=3.8cm] (BLAuth) at (15.5, -3.1) {\textit{<<component>>} \\ \textbf{Bezpečnost a audit} \\ (Auth, AuditLogger)};
+
+% Ikony komponent BL
+\foreach \n in {BLRez, BLSluz, BLMist, BLAuth} {
+    \draw[fill=white] ([xshift=-3.6mm, yshift=-1.4mm]\n.north east) rectangle ([xshift=-1.2mm, yshift=-4.4mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-2.0mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-2.7mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-3.2mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-3.9mm]\n.north east);
+}
+
+% ================= VRSTVA 3: DATOVÁ VRSTVA (DAL) =================
+\draw[layerbox] (-0.6, -9.0) rectangle (17.8, -6.2);
+\node[anchor=north west, font=\scriptsize\sffamily\bfseries] at (-0.4, -6.3) {Datová vrstva (DAL)};
+
+\node[comp, minimum width=4.6cm] (DalSql) at (2.8, -7.7) {\textit{<<component>>} \\ \textbf{SQL Data Mappers} \\ (UnitOfWork, IdentityMap)};
+\node[comp, minimum width=4.0cm] (DalConn) at (9.0, -7.7) {\textit{<<component>>} \\ \textbf{DB Connection} \\ (ADO.NET)};
+\node[comp, minimum width=4.6cm] (DalXml) at (14.8, -7.7) {\textit{<<component>>} \\ \textbf{XML Data Mappers} \\ (KatalogSluzeb)};
+
+% Ikony komponent DAL
+\foreach \n in {DalSql, DalConn, DalXml} {
+    \draw[fill=white] ([xshift=-3.6mm, yshift=-1.4mm]\n.north east) rectangle ([xshift=-1.2mm, yshift=-4.4mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-2.0mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-2.7mm]\n.north east);
+    \draw[fill=white] ([xshift=-4.3mm, yshift=-3.2mm]\n.north east) rectangle ([xshift=-3.0mm, yshift=-3.9mm]\n.north east);
+}
+
+% ================= VRSTVA 4: ÚLOŽIŠTĚ =================
+% Databázový válec (MS SQL Server)
+\draw[thick, fill=white] (3.8, -11.4) arc (180:360:2.2cm and 0.35cm) -- (8.2, -12.7) arc (360:180:2.2cm and 0.35cm) -- cycle;
+\draw[thick, fill=white] (6.0, -11.4) ellipse (2.2cm and 0.35cm);
+\node[align=center] at (6.0, -12.25) {\textit{<<database>>} \\ \textbf{MS SQL Server}};
+
+% Souborové úložiště XML
+\node[comp, minimum width=4.6cm, minimum height=1.4cm] (XmlStore) at (14.8, -12.1) {\textit{<<file storage>>} \\ \textbf{XML Soubory} \\ (KatalogSluzeb.xml + .xsd)};
+
+% ================= ROZHRANÍ (LOLLIPOP & SOCKET -- KOREKTNÍ UML 2.0) =================
+% Vertikální spojení: horní komponenta požaduje (půlkruh otevřený dolů: 0..180), dolní poskytuje (kulička uprostřed)
+
+% 1) WebApp -> BLRez (IRezervaceAPI)
+\draw[thick] (2.4, 0.52) -- (2.4, -0.25) -- (1.7, -0.25) -- (1.7, -0.58);
+\draw[thick] (1.7 + 0.22, -0.80) arc (0:180:0.22);
+\draw[thick, fill=white] (1.7, -0.80) circle (0.13);
+\draw[thick] (1.7, -0.93) -- (1.7, -2.42);
+\node[right, font=\tiny\sffamily\bfseries] at (1.98, -0.80) {IRezervaceAPI};
+
+% 2) WebApp & DeskApp -> BLSluz (ISluzbyAPI)
+\draw[thick] (5.4, 0.52) -- (5.4, -0.25) -- (6.3, -0.25) -- (6.3, -0.58);
+\draw[thick] (11.6, 0.52) -- (11.6, -0.25) -- (6.3, -0.25);
+\draw[thick] (6.3 + 0.22, -0.80) arc (0:180:0.22);
+\draw[thick, fill=white] (6.3, -0.80) circle (0.13);
+\draw[thick] (6.3, -0.93) -- (6.3, -2.42);
+\node[right, font=\tiny\sffamily\bfseries] at (6.58, -0.80) {ISluzbyAPI};
+
+% 3) DeskApp -> BLMist (IMistnostAPI)
+\draw[thick] (13.0, 0.52) -- (13.0, -0.25) -- (10.9, -0.25) -- (10.9, -0.58);
+\draw[thick] (10.9 + 0.22, -0.80) arc (0:180:0.22);
+\draw[thick, fill=white] (10.9, -0.80) circle (0.13);
+\draw[thick] (10.9, -0.93) -- (10.9, -2.42);
+\node[right, font=\tiny\sffamily\bfseries] at (11.18, -0.80) {IMistnostAPI};
+
+% 4) DeskApp -> BLAuth (IAuthAPI)
+\draw[thick] (14.6, 0.52) -- (14.6, -0.25) -- (15.5, -0.25) -- (15.5, -0.58);
+\draw[thick] (15.5 + 0.22, -0.80) arc (0:180:0.22);
+\draw[thick, fill=white] (15.5, -0.80) circle (0.13);
+\draw[thick] (15.5, -0.93) -- (15.5, -2.42);
+\node[right, font=\tiny\sffamily\bfseries] at (15.78, -0.80) {IAuthAPI};
+
+% 5) BL (Rez, Sluz, Mist, Auth) -> DAL SQL Mappers (IDataMappers)
+\draw[thick] (1.7, -3.78) -- (1.7, -4.75) -- (2.8, -4.75) -- (2.8, -5.08);
+\draw[thick] (5.5, -3.78) -- (5.5, -4.75) -- (2.8, -4.75);
+\draw[thick] (10.9, -3.78) -- (10.9, -4.75) -- (5.5, -4.75);
+\draw[thick] (15.5, -3.78) -- (15.5, -4.75) -- (10.9, -4.75);
+\draw[thick] (2.8 + 0.22, -5.30) arc (0:180:0.22);
+\draw[thick, fill=white] (2.8, -5.30) circle (0.13);
+\draw[thick] (2.8, -5.43) -- (2.8, -7.02);
+\node[right, font=\tiny\sffamily\bfseries] at (3.08, -5.30) {IDataMappers (SQL)};
+
+% 6) BLSluz -> DAL XML Mappers (IKatalogSluzebMapper)
+\draw[thick] (7.2, -3.78) -- (7.2, -4.55) -- (14.8, -4.55) -- (14.8, -5.08);
+\draw[thick] (14.8 + 0.22, -5.30) arc (0:180:0.22);
+\draw[thick, fill=white] (14.8, -5.30) circle (0.13);
+\draw[thick] (14.8, -5.43) -- (14.8, -7.02);
+\node[left, font=\tiny\sffamily\bfseries] at (14.52, -5.30) {IKatalogSluzebMapper (XML)};
+
+% 7) DalSql -> DalConn (IDbConn -- horizontální: socket vlevo otevřený doprava 90..270, kulička vpravo)
+\draw[thick] (5.1, -7.7) -- (5.83, -7.7);
+\draw[thick] (6.05, -7.7 + 0.22) arc (90:270:0.22);
+\draw[thick, fill=white] (6.05, -7.7) circle (0.13);
+\draw[thick] (6.18, -7.7) -- (7.0, -7.7);
+\node[above, font=\tiny\sffamily\bfseries] at (6.05, -7.32) {IDbConn};
+
+% 8) DalConn -> MS SQL Server (ISQL)
+\draw[thick] (9.0, -8.38) -- (9.0, -9.55) -- (6.0, -9.55) -- (6.0, -9.98);
+\draw[thick] (6.0 + 0.22, -10.20) arc (0:180:0.22);
+\draw[thick, fill=white] (6.0, -10.20) circle (0.13);
+\draw[thick] (6.0, -10.33) -- (6.0, -11.05);
+\node[right, font=\tiny\sffamily\bfseries] at (6.28, -10.20) {ISQL (TDS)};
+
+% 9) DalXml -> XML Soubory (IFileIO)
+\draw[thick] (14.8, -8.38) -- (14.8, -9.98);
+\draw[thick] (14.8 + 0.22, -10.20) arc (0:180:0.22);
+\draw[thick, fill=white] (14.8, -10.20) circle (0.13);
+\draw[thick] (14.8, -10.33) -- (14.8, -11.4);
+\node[right, font=\tiny\sffamily\bfseries] at (15.08, -10.20) {IFileIO (XML/XSD)};
+
+% ================= LEGENDA =================
+\draw[thick, fill=white] (-0.6, -13.6) rectangle (10.8, -14.5);
+\node[anchor=west, font=\tiny\sffamily\bfseries] at (-0.4, -14.05) {Legenda (UML 2.0):};
+\draw[thick] (2.4, -14.05) -- (2.9, -14.05);
+\draw[thick, fill=white] (3.04, -14.05) circle (0.12);
+\node[anchor=west, font=\tiny\sffamily] at (3.25, -14.05) {Poskytované rozhraní (provided)};
+\draw[thick] (6.8, -14.05) -- (7.25, -14.05);
+\draw[thick] (7.45, -14.05 + 0.18) arc (90:270:0.18);
+\node[anchor=west, font=\tiny\sffamily] at (7.6, -14.05) {Požadované rozhraní (required)};
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Diagram komponent informačního systému (UML 2.0)}
+\label{fig:component_diagram}
+\end{figure}
+
+\textbf{Popis rozdělení a komunikace komponent:}
+\begin{itemize}
+    \item \textbf{Prezentační vrstva (PL):} Zahrnuje dvě samostatné klientské aplikace (\texttt{Web App} v ASP.NET Core Razor Pages a \texttt{Desktop App} ve WPF .NET 8), které neobsahují doménová pravidla ani přímý přístup k databázi, ale komunikují výhradně přes rozhraní obchodní vrstvy.
+    \item \textbf{Business vrstva (BL):} Rozdělena na logické moduly (\texttt{Správa rezervací}, \texttt{Katalog a schvalování služeb}, \texttt{Správa budov a místností}, \texttt{Bezpečnost a audit}). Poskytují rozhraní pro PL a využívají rozhraní datových mapperů pro SQL i XML.
+    \item \textbf{Datová vrstva (DAL):} Zapouzdřuje přístup ke dvěma úložištím. Komponenta \texttt{SQL Data Mappers} (s \texttt{UnitOfWork} a \texttt{IdentityMap}) využívá sdílenou komponentu \texttt{DB Connection} (ADO.NET) pro komunikaci s MS SQL Serverem; komponenta \texttt{XML Data Mappers} zajišťuje čtení, zápis a XSD validaci souboru \texttt{KatalogSluzeb.xml}.
+\end{itemize}
+
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{section}{2. Diagram nasazení (UML 2.0)}
+\section*{2. Diagram nasazení (UML 2.0)}
+
+Pro nasazení informačního systému v rámci jedné pobočky (včetně možnosti připojení z externího klientského počítače v lokální síti) je zvolena varianta \textbf{jednoserverového nasazení s externím webovým klientem}. Obě uživatelská rozhraní (Web Razor Pages i Desktop WPF) sdílejí stejné knihovny obchodní a datové vrstvy (\texttt{RezervaceBL.dll}, \texttt{RezervaceDAL.dll}).
+
+\begin{figure}[htbp]
+\centering
+\shorthandoff{-}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize\sffamily,
+    art/.style={
+        draw=black,
+        thick,
+        fill=gray!10,
+        align=left,
+        inner sep=4pt,
+        font=\scriptsize\sffamily
+    }
+]
+
+% ================= 1) EXTERNÍ KLIENTSKÁ STANICE (WEB) =================
+\draw[thick, fill=white] (0, 4.4) rectangle (5.2, 7.6);
+\draw[thick, fill=gray!15] (0, 7.6) -- (0.35, 7.95) -- (5.55, 7.95) -- (5.2, 7.6) -- cycle;
+\draw[thick, fill=gray!20] (5.2, 4.4) -- (5.55, 4.75) -- (5.55, 7.95) -- (5.2, 7.6) -- cycle;
+\node[align=center] at (2.6, 7.05) {\textit{<<device>>} \\ \textbf{Externí klientská stanice}};
+
+% Exec env Web prohlížeč
+\draw[thick, fill=white] (0.35, 4.75) rectangle (4.65, 6.4);
+\draw[thick, fill=gray!10] (0.35, 6.4) -- (0.55, 6.6) -- (4.85, 6.6) -- (4.65, 6.4) -- cycle;
+\draw[thick, fill=gray!15] (4.65, 4.75) -- (4.85, 4.95) -- (4.85, 6.6) -- (4.65, 6.4) -- cycle;
+\node[align=center, font=\tiny\sffamily] at (2.5, 6.05) {\textit{<<execution environment>>} \\ \textbf{Webový prohlížeč (Chrome / Edge)}};
+\node[art, minimum width=3.8cm] at (2.5, 5.25) {RezervaceWebUI (HTML/CSS/JS)};
+
+% ================= 2) HLAVNÍ POČÍTAČ (APLIKAČNÍ + DB + DESKTOP) =================
+\draw[thick, fill=white] (8.0, 0.2) rectangle (21.6, 9.2);
+\draw[thick, fill=gray!15] (8.0, 9.2) -- (8.45, 9.65) -- (22.05, 9.65) -- (21.6, 9.2) -- cycle;
+\draw[thick, fill=gray!20] (21.6, 0.2) -- (22.05, 0.65) -- (22.05, 9.65) -- (21.6, 9.2) -- cycle;
+\node[align=center] at (14.8, 8.65) {\textit{<<device>>} \\ \textbf{Hlavní aplikační a databázová stanice} \textit{(Windows 10/11 Pro + .NET 8 Runtime)}};
+
+% Exec env 2A: Webový server Kestrel
+\draw[thick, fill=white] (8.4, 4.5) rectangle (14.0, 7.8);
+\draw[thick, fill=gray!10] (8.4, 7.8) -- (8.65, 8.05) -- (14.25, 8.05) -- (14.0, 7.8) -- cycle;
+\draw[thick, fill=gray!15] (14.0, 4.5) -- (14.25, 4.75) -- (14.25, 8.05) -- (14.0, 7.8) -- cycle;
+\node[align=center, font=\tiny\sffamily] at (11.2, 7.35) {\textit{<<execution environment>>} \\ \textbf{ASP.NET Core 8 (Kestrel)}};
+\node[art, minimum width=4.8cm] at (11.2, 6.5) {RezervaceWeb.dll (Razor Pages)};
+\node[art, minimum width=4.8cm] at (11.2, 5.7) {RezervaceBL.dll (Obchodní logika)};
+\node[art, minimum width=4.8cm] at (11.2, 4.9) {RezervaceDAL.dll (SQL/XML Mappery)};
+
+% Exec env 2B: Desktop WPF aplikace
+\draw[thick, fill=white] (8.4, 0.6) rectangle (14.0, 3.9);
+\draw[thick, fill=gray!10] (8.4, 3.9) -- (8.65, 4.15) -- (14.25, 4.15) -- (14.0, 3.9) -- cycle;
+\draw[thick, fill=gray!15] (14.0, 0.6) -- (14.25, 0.85) -- (14.25, 4.15) -- (14.0, 3.9) -- cycle;
+\node[align=center, font=\tiny\sffamily] at (11.2, 3.45) {\textit{<<execution environment>>} \\ \textbf{.NET 8 Desktop Runtime (WPF)}};
+\node[art, minimum width=4.8cm] at (11.2, 2.6) {RezervaceDesktop.exe (WPF UI)};
+\node[art, minimum width=4.8cm] at (11.2, 1.8) {RezervaceBL.dll (Obchodní logika)};
+\node[art, minimum width=4.8cm] at (11.2, 1.0) {RezervaceDAL.dll (SQL/XML Mappery)};
+
+% Exec env 2C: MS SQL Server
+\draw[thick, fill=white] (16.4, 4.8) rectangle (21.1, 7.6);
+\draw[thick, fill=gray!10] (16.4, 7.6) -- (16.65, 7.85) -- (21.35, 7.85) -- (21.1, 7.6) -- cycle;
+\draw[thick, fill=gray!15] (21.1, 4.8) -- (21.35, 5.05) -- (21.35, 7.85) -- (21.1, 7.6) -- cycle;
+\node[align=center, font=\tiny\sffamily] at (18.75, 7.15) {\textit{<<execution environment>>} \\ \textbf{MS SQL Server 2022 / LocalDB}};
+\node[art, minimum width=4.1cm] at (18.75, 5.85) {DB\_RezervaceMistnosti.mdf \\ \textit{(Rezervace, Místnosti, Uživatelé)}};
+
+% Exec env 2D: Souborový systém (XML)
+\draw[thick, fill=white] (16.4, 0.9) rectangle (21.1, 3.5);
+\draw[thick, fill=gray!10] (16.4, 3.5) -- (16.65, 3.75) -- (21.35, 3.75) -- (21.1, 3.5) -- cycle;
+\draw[thick, fill=gray!15] (21.1, 0.9) -- (21.35, 1.15) -- (21.35, 3.75) -- (21.1, 3.5) -- cycle;
+\node[align=center, font=\tiny\sffamily] at (18.75, 3.05) {\textit{<<execution environment>>} \\ \textbf{Souborový systém (NTFS)}};
+\node[art, minimum width=4.1cm] at (18.75, 1.85) {KatalogSluzeb.xml \\ + KatalogSluzeb.xsd};
+
+% ================= KOMUNIKAČNÍ CESTY =================
+% Externí klient -> Kestrel
+\draw[thick] (5.55, 6.0) -- node[above, font=\tiny\sffamily\bfseries]{HTTPS / HTTP} node[below, font=\tiny\sffamily]{LAN (port 5001)} (8.4, 6.0);
+
+% Web (Kestrel) -> MS SQL & XML
+\draw[thick] (14.25, 6.3) -- node[above, font=\tiny\sffamily\bfseries]{SQL (TCP)} (16.4, 6.3);
+\draw[thick] (14.25, 5.2) -- node[above, sloped, pos=0.25, font=\tiny\sffamily\bfseries, fill=white, inner sep=0.8pt]{File I/O} (16.4, 2.7);
+
+% Desktop (WPF) -> MS SQL & XML
+\draw[thick] (14.25, 2.8) -- node[above, sloped, pos=0.25, font=\tiny\sffamily\bfseries, fill=white, inner sep=0.8pt]{SQL (TCP)} (16.4, 5.5);
+\draw[thick] (14.25, 1.9) -- node[below, font=\tiny\sffamily\bfseries]{File I/O (XML)} (16.4, 1.9);
+
+\end{tikzpicture}%
+}
+\shorthandon{-}
+\caption{Diagram nasazení informačního systému -- prezentační nasazení s externím webovým klientem}
+\label{fig:deployment_diagram}
+\end{figure}
+
+\textbf{Instalační a provozní pokyny pro správce (technika):}
+\begin{itemize}
+    \item \textbf{Požadavky na prostředí:} Stanice vyžaduje operační systém Windows 10/11 (64-bit), nainstalované běhové prostředí \textbf{.NET 8.0 Runtime} (včetně Desktop Runtime pro WPF a ASP.NET Core Runtime pro webový server Kestrel) a instanci \textbf{MS SQL Server 2019/2022} (pro menší pobočkové instalace postačuje MS SQL Server LocalDB).
+    \item \textbf{Nasazení databáze a XML úložiště:} V MS SQL se vytvoří databáze \texttt{DB\_RezervaceMistnosti} pomocí přiloženého inicializačního skriptu. Do sdíleného datového adresáře se umístí soubor \texttt{KatalogSluzeb.xml} spolu s validačním schématem \texttt{KatalogSluzeb.xsd}.
+    \item \textbf{Nasazení a spuštění aplikací:} V konfiguračním souboru obou aplikací se nastaví připojovací řetězec do MS SQL a cesta k souboru \texttt{KatalogSluzeb.xml}. Webová aplikace (\texttt{RezervaceWeb.dll}) se spustí přes Kestrel (port 5001, dostupný i z externího klientského počítače v lokální síti přes prohlížeč); desktopový klient recepce se spouští přímo přes \texttt{RezervaceDesktop.exe}.
+    \item \textbf{Poznámka k produkčnímu škálování:} Při nasazení pro plnou zátěž popsanou v Artefaktu 1 a 3 (až 8 000 uživatelů) se MS SQL Server a aplikační/webový server (IIS 10.0 + Kestrel) jednoduše oddělí na dva dedikované servery Windows Server 2022 komunikující po šifrovaném kanálu TCP/TLS (port 1433).
+\end{itemize}
+
+\end{document}

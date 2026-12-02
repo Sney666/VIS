@@ -1,0 +1,36 @@
+@page
+@model RezervaceWeb.Pages.LoginModel
+@{
+    ViewData["Title"] = "Přihlášení";
+}
+
+<div class="card login-box">
+    <h2>Přihlášení do systému</h2>
+
+    @if (!string.IsNullOrEmpty(Model.Chyba))
+    {
+        <div class="alert alert-error">@Model.Chyba</div>
+    }
+
+    <form method="post">
+        <div style="margin-bottom:12px;">
+            <label asp-for="Username">Uživatelské jméno</label>
+            <input asp-for="Username" type="text" placeholder="např. jana" required />
+        </div>
+        <div style="margin-bottom:16px;">
+            <label asp-for="Password">Heslo</label>
+            <input asp-for="Password" type="password" placeholder="heslo" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Přihlásit se</button>
+    </form>
+
+    <div style="margin-top:20px; padding-top:14px; border-top:1px solid #e5e7eb; font-size:0.88rem; color:#4b5563;">
+        <strong>Výchozí účty:</strong>
+        <ul style="margin:6px 0 0 18px; padding:0;">
+            <li><code>jana</code> / <code>heslo123</code> (Jana Nováková – Běžný uživatel)</li>
+            <li><code>karel</code> / <code>heslo123</code> (Karel Dvořák – Běžný uživatel)</li>
+            <li><code>recepce</code> / <code>recepce123</code> (Renata Dvořáková – Recepce)</li>
+            <li><code>uklid</code> / <code>uklid123</code> (Petra Černá – Úklid a údržba)</li>
+        </ul>
+    </div>
+</div>

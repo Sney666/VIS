@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="KatalogSluzeb">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Sluzba" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="BudovaId" type="xs:positiveInteger" />
+              <xs:element name="Nazev" type="xs:string" />
+              <xs:element name="Kategorie" type="xs:string" />
+              <xs:element name="JednotkovaCena" type="xs:decimal" />
+              <xs:element name="DostupnyPocetKusu" type="xs:nonNegativeInteger" />
+            </xs:sequence>
+            <xs:attribute name="Id" type="xs:positiveInteger" use="required" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

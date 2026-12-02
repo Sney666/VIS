@@ -1,0 +1,197 @@
+<Window x:Class="RezervaceDesktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="IS Správa Rezervací – Klient recepce a správce budov"
+        Height="740" Width="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6F9">
+    <DockPanel>
+        <!-- Horní lišta -->
+        <Border DockPanel.Dock="Top" Background="#1E3A5F" Padding="16,10">
+            <DockPanel>
+                <TextBlock Text="IS Správa Rezervací – Klient recepce a správce budov"
+                           Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LblUser" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                           Foreground="#E2E8F0" FontSize="13" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Levý navigační panel -->
+        <Border DockPanel.Dock="Left" Width="220" Background="#E2E8F0" BorderBrush="#CBD5E1" BorderThickness="0,0,1,0" Padding="12">
+            <StackPanel>
+                <TextBlock Text="Navigace modulů" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,8"/>
+                <Separator Margin="0,0,0,10"/>
+
+                <Button x:Name="BtnNavServices" Content="Schvalování služeb (0)" HorizontalContentAlignment="Left"
+                        Background="White" Foreground="#1D4ED8" FontWeight="Bold" BorderBrush="#1D4ED8" BorderThickness="2"
+                        Margin="0,0,0,8" Click="BtnNavServices_Click"/>
+
+                <Button x:Name="BtnNavServiceMode" Content="Servisní režim a závady (0)" HorizontalContentAlignment="Left"
+                        Background="#F8FAFC" Foreground="#1E3A5F" FontWeight="SemiBold" BorderBrush="#94A3B8" BorderThickness="1"
+                        Margin="0,0,0,14" Click="BtnNavServiceMode_Click"/>
+
+                <Button Content="Obnovit všechna data" Background="#1D4ED8" Foreground="White" FontWeight="SemiBold"
+                        Click="BtnRefresh_Click" Margin="0,4,0,14"/>
+
+                <TextBlock Text="Datový soubor skladu:" FontSize="11" FontWeight="SemiBold" Foreground="#475569"/>
+                <TextBlock x:Name="LblXmlPath" FontSize="10" Foreground="#64748B" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Hlavní obsah (přepínané panely) -->
+        <Grid Margin="16">
+            <!-- ==================== PANEL 1: SCHVALOVÁNÍ SLUŽEB ==================== -->
+            <Grid x:Name="PanelServices" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="1.4*"/>
+                </Grid.RowDefinitions>
+
+                <GroupBox Grid.Row="0" Header="Fronta nevyřízených objednávek nadstandardních služeb"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="8" Background="White">
+                    <DataGrid x:Name="GridFronta" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" SelectionChanged="GridFronta_SelectionChanged"
+                              FontWeight="Normal" RowHeight="28" GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Číslo rezervace" Binding="{Binding CisloRezervace}" Width="140"/>
+                            <DataGridTextColumn Header="Termín konání" Binding="{Binding TerminText}" Width="165"/>
+                            <DataGridTextColumn Header="Místnost" Binding="{Binding KodMistnosti}" Width="85"/>
+                            <DataGridTextColumn Header="Organizátor" Binding="{Binding JmenoOrganizatora}" Width="*"/>
+                            <DataGridTextColumn Header="Položek" Binding="{Binding PocetPolozek}" Width="75"/>
+                            <DataGridTextColumn Header="Cena celkem" Binding="{Binding CelkovaCenaSluzeb, StringFormat={}{0:N0} Kč}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <GroupBox Grid.Row="1" Header="Detail vybraného požadavku a stav skladu"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="8" Margin="0,12,0,0" Background="White">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <TextBlock x:Name="LblPoznamka" FontWeight="Normal" FontStyle="Italic" Foreground="#334155"
+                                       TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnApprove" Content="Schválit služby"
+                                        Background="#15803D" Foreground="White" FontWeight="Bold"
+                                        Margin="0,0,12,0" IsEnabled="False" Click="BtnApprove_Click"/>
+                                <Button x:Name="BtnReject" Content="Stornovat objednávku služeb"
+                                        Background="#DC2626" Foreground="White" FontWeight="Bold"
+                                        IsEnabled="False" Click="BtnReject_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <DataGrid x:Name="GridPolozky" AutoGenerateColumns="False" IsReadOnly="True"
+                                  FontWeight="Normal" RowHeight="26" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Položka služby" Binding="{Binding NazevSluzby}" Width="*"/>
+                                <DataGridTextColumn Header="Požadováno" Binding="{Binding PocetKusu, StringFormat={}{0} ks}" Width="100"/>
+                                <DataGridTextColumn Header="Cena celkem" Binding="{Binding CelkovaCena, StringFormat={}{0:N0} Kč}" Width="110"/>
+                                <DataGridTextColumn Header="Na skladě" Binding="{Binding AktualneNaSklade, StringFormat={}{0} ks}" Width="105"/>
+                                <DataGridTextColumn Header="Dostupnost" Binding="{Binding SkladDostupny}" Width="95"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </GroupBox>
+
+                <GroupBox Grid.Row="2" Header="Aktuální stav skladu služeb"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="8" Margin="0,12,0,0" Background="White">
+                    <DataGrid x:Name="GridXmlSklad" AutoGenerateColumns="False" IsReadOnly="True"
+                              FontWeight="Normal" RowHeight="24" GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="45"/>
+                            <DataGridTextColumn Header="Budova ID" Binding="{Binding BudovaId}" Width="80"/>
+                            <DataGridTextColumn Header="Název položky" Binding="{Binding Nazev}" Width="*"/>
+                            <DataGridTextColumn Header="Kategorie" Binding="{Binding Kategorie}" Width="110"/>
+                            <DataGridTextColumn Header="Cena/ks" Binding="{Binding JednotkovaCena, StringFormat={}{0:N0} Kč}" Width="90"/>
+                            <DataGridTextColumn Header="Volných kusů" Binding="{Binding DostupnyPocetKusu}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+            </Grid>
+
+            <!-- ==================== PANEL 2: SERVISNÍ REŽIM A ZÁVADY ==================== -->
+            <Grid x:Name="PanelServiceMode" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1.6*"/>
+                </Grid.RowDefinitions>
+
+                <GroupBox Grid.Row="0" Header="Přehled místností a provozních stavů"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="8" Background="White">
+                    <DataGrid x:Name="GridMistnosti" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" FontWeight="Normal" RowHeight="28" GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Kód" Binding="{Binding Mistnost.KodMistnosti}" Width="75"/>
+                            <DataGridTextColumn Header="Název místnosti" Binding="{Binding Mistnost.Nazev}" Width="*"/>
+                            <DataGridTextColumn Header="Budova" Binding="{Binding Mistnost.Budova}" Width="150"/>
+                            <DataGridTextColumn Header="Kapacita" Binding="{Binding Mistnost.Kapacita}" Width="75"/>
+                            <DataGridTextColumn Header="Provozní stav" Binding="{Binding Mistnost.StavMistnosti}" Width="130"/>
+                            <DataGridTextColumn Header="Stav přípravy" Binding="{Binding Mistnost.StavPripravy}" Width="145"/>
+                            <DataGridTextColumn Header="Poslední úklid" Binding="{Binding PosledniUklidText}" Width="135"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <GroupBox Grid.Row="1" Header="Aktivace servisního režimu a hromadná relokace"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="12" Margin="0,12,0,0" Background="White">
+                    <StackPanel TextElement.FontWeight="Normal">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Odstávka od (dd.MM.yyyy HH:mm):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtOdstavkaOd" Padding="5"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                <TextBlock Text="Odstávka do (dd.MM.yyyy HH:mm):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtOdstavkaDo" Padding="5"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Důvod odstávky (technická příčina):" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtDuvodOdstavky" Text="Porucha klimatizace v místnosti" Padding="5"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Aktivovat servisní režim vybrané místnosti"
+                                    Background="#D97706" Foreground="White" FontWeight="Bold"
+                                    Margin="0,0,12,0" Click="BtnActivateService_Click"/>
+                            <Button Content="Ukončit servisní režim (uvolnit místnost)"
+                                    Background="#15803D" Foreground="White" FontWeight="Bold"
+                                    Click="BtnReleaseService_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Grid.Row="2" Header="Nahlášené technické závady z panelů údržby"
+                          FontWeight="Bold" Foreground="#1E3A5F" Padding="8" Margin="0,12,0,0" Background="White">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Označit vybranou závadu jako vyřešenou"
+                                    Background="#1D4ED8" Foreground="White" FontWeight="SemiBold"
+                                    Click="BtnResolveFault_Click"/>
+                        </StackPanel>
+
+                        <DataGrid x:Name="GridZavady" AutoGenerateColumns="False" IsReadOnly="True"
+                                  SelectionMode="Single" FontWeight="Normal" RowHeight="26" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Místnost" Binding="{Binding KodMistnosti}" Width="85"/>
+                                <DataGridTextColumn Header="Kategorie" Binding="{Binding Kategorie}" Width="135"/>
+                                <DataGridTextColumn Header="Popis závady" Binding="{Binding Popis}" Width="*"/>
+                                <DataGridTextColumn Header="Omezuje provoz" Binding="{Binding OmezujeProvoz}" Width="115"/>
+                                <DataGridTextColumn Header="Nahlášeno" Binding="{Binding CasNahlaseni, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,82 @@
+@page
+@model RezervaceWeb.Pages.MojeRezervaceModel
+@{
+    ViewData["Title"] = "Moje rezervace";
+}
+
+<div class="card">
+    <h2>Moje rezervace a stav doplňkových služeb</h2>
+    <p style="margin-top:0; font-size:0.9rem; color:#4b5563;">
+        Zobrazeny jsou rezervace aktuálně přihlášeného uživatele včetně stavu doplňkových služeb a případného vyjádření recepce.
+    </p>
+
+    @if (Model.Rezervace.Count == 0)
+    {
+        <div class="alert alert-warning">Zatím nemáte založenou žádnou rezervaci.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Číslo</th>
+                    <th>Termín</th>
+                    <th>Místnost</th>
+                    <th>Účel</th>
+                    <th>Stav místnosti</th>
+                    <th>Doplňkové služby</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Rezervace)
+                {
+                    string sluzbyBadge = r.StavSluzeb switch
+                    {
+                        "SCHVALENO" => "badge-ok",
+                        "CEKA_NA_SCHVALENI" => "badge-wait",
+                        "ZAMITNUTO" => "badge-err",
+                        _ => "badge-neutral"
+                    };
+                    string stavMistBadge = r.StavRezervace == "ZRUSENO_SERVISEM" ? "badge-err" : "badge-ok";
+                    <tr>
+                        <td>
+                            <code>@r.CisloRezervace</code>
+                            @if (r.JeVip)
+                            {
+                                <span class="badge badge-wait" style="margin-left:4px;">VIP</span>
+                            }
+                        </td>
+                        <td>@r.TerminText</td>
+                        <td><strong>@r.KodMistnosti</strong><br /><span style="font-size:0.82rem; color:#6b7280;">@r.NazevBudovy</span></td>
+                        <td>@r.UcelSchuzky</td>
+                        <td>
+                            <span class="badge @stavMistBadge">@r.StavRezervace</span>
+                            @if (!string.IsNullOrWhiteSpace(r.PrioritniToken))
+                            {
+                                <div style="font-size:0.82rem; color:#991b1b; margin-top:4px;">
+                                    <strong>Prioritní token:</strong> <code>@r.PrioritniToken</code>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @sluzbyBadge">@r.StavSluzeb</span>
+                            @if (r.PocetPolozek > 0)
+                            {
+                                <div style="font-size:0.84rem; margin-top:4px;">
+                                    @string.Join(", ", r.Polozky.Select(p => $"{p.NazevSluzby} ({p.PocetKusu} ks)"))
+                                    – <strong>@r.CelkovaCenaSluzeb.ToString("N0") Kč</strong>
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(r.KomentarRecepce))
+                            {
+                                <div style="font-size:0.83rem; color:#991b1b; margin-top:4px;">
+                                    <strong>Komentář recepce:</strong> @r.KomentarRecepce
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

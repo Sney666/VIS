@@ -1,0 +1,256 @@
+@page
+@model RezervaceWeb.Pages.IndexModel
+@{
+    ViewData["Title"] = "Nová rezervace";
+}
+
+@if (!string.IsNullOrEmpty(Model.ChybovaZprava))
+{
+    <div class="alert alert-error">@Model.ChybovaZprava</div>
+}
+
+@* ================= REKAPITULACE PO ÚSPĚŠNÉM ULOŽENÍ (KROK 6–7) ================= *@
+@if (Model.Vysledek?.Uspech == true && Model.Vysledek.UlozenaRezervace != null)
+{
+    var r = Model.Vysledek.UlozenaRezervace;
+    <div class="alert alert-success">
+        <h3 style="margin:0 0 8px 0;">Rezervace úspěšně uložena (Stav: @r.Stav)</h3>
+        <p style="margin:0 0 6px 0;">
+            <strong>Číslo rezervace:</strong> <code>@r.CisloRezervace</code> |
+            <strong>Termín:</strong> @r.CasOd.ToString("dd.MM.yyyy HH:mm")–@r.CasDo.ToString("HH:mm") |
+            <strong>Osob:</strong> @r.PocetOsob
+        </p>
+        @if (r.Polozky.Count > 0)
+        {
+            <p style="margin:6px 0 0 0;">
+                <strong>Doplňkové služby (@r.Polozky.Sum(p => p.CelkovaCena).ToString("N0") Kč):</strong>
+                <span class="badge badge-wait">CEKA_NA_SCHVALENI</span>
+                — Požadavek byl předán recepci ke schválení.
+            </p>
+        }
+        <p style="margin-top:10px;">
+            <a asp-page="/MojeRezervace" class="btn btn-primary">Přejít na Moje rezervace</a>
+        </p>
+    </div>
+}
+
+@* ================= ALTERNATIVNÍ PRŮBĚH UC 03: SOUBĚH POŽADAVKŮ (KROKY 5.1–5.6) ================= *@
+@if (Model.Vysledek?.KolizeSoubehu == true)
+{
+    <div class="alert alert-warning">
+        <h3 style="margin:0 0 8px 0;">Varování (Souběh požadavků): Místnost byla právě obsazena</h3>
+        <p style="margin:0 0 12px 0;">@Model.Vysledek.Zprava Zvolte připravenou náhradu bez nutnosti vyplňovat formulář znovu:</p>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            @if (Model.Vysledek.NahradniMistnost != null)
+            {
+                <form method="post" asp-page-handler="PrevzitNahradu">
+                    <input type="hidden" name="BudovaId" value="@Model.BudovaId" />
+                    <input type="hidden" name="Datum" value="@Model.Datum.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="CasOd" value="@Model.CasOd" />
+                    <input type="hidden" name="CasDo" value="@Model.CasDo" />
+                    <input type="hidden" name="MinimalniKapacita" value="@Model.MinimalniKapacita" />
+                    <input type="hidden" name="VybranaMistnostId" value="@Model.Vysledek.NahradniMistnost.Id" />
+                    <input type="hidden" name="UcelSchuzky" value="@Model.UcelSchuzky" />
+                    <input type="hidden" name="PoznamkaProRecepci" value="@Model.PoznamkaProRecepci" />
+                    @for (int i = 0; i < Model.SluzbyVstup.Count; i++)
+                    {
+                        <input type="hidden" name="SluzbyVstup[@i].KatalogSluzebId" value="@Model.SluzbyVstup[i].KatalogSluzebId" />
+                        <input type="hidden" name="SluzbyVstup[@i].PocetKusu" value="@Model.SluzbyVstup[i].PocetKusu" />
+                    }
+                    <button type="submit" class="btn btn-primary">
+                        Varianta A: Převzít @Model.Vysledek.NahradniMistnost.KodMistnosti (@Model.Vysledek.NahradniMistnost.Nazev, kap. @Model.Vysledek.NahradniMistnost.Kapacita)
+                    </button>
+                </form>
+            }
+
+            @if (Model.Vysledek.NahradniCasOd.HasValue && Model.Vysledek.NahradniCasDo.HasValue && Model.Vysledek.PuvodniMistnost != null)
+            {
+                <form method="post" asp-page-handler="PrevzitNahradu">
+                    <input type="hidden" name="BudovaId" value="@Model.BudovaId" />
+                    <input type="hidden" name="Datum" value="@Model.Vysledek.NahradniCasOd.Value.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="CasOd" value="@Model.Vysledek.NahradniCasOd.Value.ToString("HH:mm")" />
+                    <input type="hidden" name="CasDo" value="@Model.Vysledek.NahradniCasDo.Value.ToString("HH:mm")" />
+                    <input type="hidden" name="MinimalniKapacita" value="@Model.MinimalniKapacita" />
+                    <input type="hidden" name="VybranaMistnostId" value="@Model.Vysledek.PuvodniMistnost.Id" />
+                    <input type="hidden" name="UcelSchuzky" value="@Model.UcelSchuzky" />
+                    <input type="hidden" name="PoznamkaProRecepci" value="@Model.PoznamkaProRecepci" />
+                    @for (int i = 0; i < Model.SluzbyVstup.Count; i++)
+                    {
+                        <input type="hidden" name="SluzbyVstup[@i].KatalogSluzebId" value="@Model.SluzbyVstup[i].KatalogSluzebId" />
+                        <input type="hidden" name="SluzbyVstup[@i].PocetKusu" value="@Model.SluzbyVstup[i].PocetKusu" />
+                    }
+                    <button type="submit" class="btn btn-warning">
+                        Varianta B: Převzít @Model.Vysledek.PuvodniMistnost.KodMistnosti v čase @Model.Vysledek.NahradniCasOd.Value.ToString("HH:mm")–@Model.Vysledek.NahradniCasDo.Value.ToString("HH:mm")
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+}
+
+@* ================= ALTERNATIVNÍ PRŮBĚH UC 04: PŘEKROČENÍ SKLADU V XML (KROKY 4.1–4.5) ================= *@
+@if (Model.Vysledek?.ChybaKapacitySluzeb == true && Model.Vysledek.ChybySluzeb.Count > 0)
+{
+    <div class="alert alert-error">
+        <h3 style="margin:0 0 8px 0;">Překročen dostupný počet kusů na skladě</h3>
+        <ul style="margin:0 0 12px 18px;">
+            @foreach (var ch in Model.Vysledek.ChybySluzeb)
+            {
+                <li>
+                    <strong>@ch.NazevSluzby:</strong> požadováno <strong>@ch.PozadovanoKusu ks</strong>,
+                    ale na skladě zbývá pouze <strong>@ch.DostupneMaximum ks</strong>.
+                </li>
+            }
+        </ul>
+        <form method="post" asp-page-handler="UpravitNaMaximum">
+            <input type="hidden" name="BudovaId" value="@Model.BudovaId" />
+            <input type="hidden" name="Datum" value="@Model.Datum.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="CasOd" value="@Model.CasOd" />
+            <input type="hidden" name="CasDo" value="@Model.CasDo" />
+            <input type="hidden" name="MinimalniKapacita" value="@Model.MinimalniKapacita" />
+            <input type="hidden" name="VybranaMistnostId" value="@Model.VybranaMistnostId" />
+            <input type="hidden" name="UcelSchuzky" value="@Model.UcelSchuzky" />
+            <input type="hidden" name="PoznamkaProRecepci" value="@Model.PoznamkaProRecepci" />
+            @for (int i = 0; i < Model.SluzbyVstup.Count; i++)
+            {
+                <input type="hidden" name="SluzbyVstup[@i].KatalogSluzebId" value="@Model.SluzbyVstup[i].KatalogSluzebId" />
+                <input type="hidden" name="SluzbyVstup[@i].PocetKusu" value="@Model.SluzbyVstup[i].PocetKusu" />
+            }
+            <button type="submit" class="btn btn-primary">Snížit na dostupné maximum a potvrdit rezervaci</button>
+        </form>
+    </div>
+}
+
+@* ================= KROK 1: VYHLEDÁNÍ VOLNÝCH MÍSTNOSTÍ (UC 03) ================= *@
+<div class="card">
+    <h2>1. Vyhledání volného prostoru</h2>
+    <form method="post" asp-page-handler="Hledat">
+        <div class="grid-4">
+            <div>
+                <label asp-for="BudovaId">Budova</label>
+                <select asp-for="BudovaId">
+                    @foreach (var b in Model.Budovy)
+                    {
+                        <option value="@b.Id">@b.Nazev</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label asp-for="MinimalniKapacita">Min. počet osob</label>
+                <input asp-for="MinimalniKapacita" type="number" min="1" max="100" required />
+            </div>
+            <div>
+                <label asp-for="Datum">Datum</label>
+                <input asp-for="Datum" type="date" required />
+            </div>
+            <div>
+                <label asp-for="CasOd">Čas od</label>
+                <input asp-for="CasOd" type="time" required />
+            </div>
+            <div>
+                <label asp-for="CasDo">Čas do</label>
+                <input asp-for="CasDo" type="time" required />
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Hledat volné místnosti</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@* ================= KROK 2–4: VÝBĚR MÍSTNOSTI + DOPLŇKOVÉ SLUŽBY Z XML (UC 04) ================= *@
+@if (Model.VolneMistnosti.Count > 0)
+{
+    <form method="post" asp-page-handler="Rezervovat">
+        <input type="hidden" asp-for="BudovaId" />
+        <input type="hidden" asp-for="MinimalniKapacita" />
+        <input type="hidden" name="Datum" value="@Model.Datum.ToString("yyyy-MM-dd")" />
+        <input type="hidden" asp-for="CasOd" />
+        <input type="hidden" asp-for="CasDo" />
+
+        <div class="card">
+            <h2>2. Dostupné místnosti (@Model.VolneMistnosti.Count)</h2>
+            @for (int i = 0; i < Model.VolneMistnosti.Count; i++)
+            {
+                var m = Model.VolneMistnosti[i];
+                bool selected = Model.VybranaMistnostId == m.Id || (Model.VybranaMistnostId == 0 && i == 0);
+                <label class="room-option">
+                    <input type="radio" name="VybranaMistnostId" value="@m.Id" @(selected ? "checked" : "") />
+                    <div>
+                        <strong>@m.KodMistnosti (@m.Nazev)</strong> – @m.Patro<br />
+                        <span style="font-size:0.88rem; color:#4b5563;">
+                            Kapacita: <strong>@m.Kapacita osob</strong> |
+                            Plocha: <strong>@m.Rozmery.SpocitejPlochu() m²</strong> (@m.Rozmery.Delka × @m.Rozmery.Sirka m) |
+                            Vybavení: @m.Vybaveni
+                        </span>
+                    </div>
+                </label>
+            }
+
+            <div style="margin-top:16px;">
+                <label asp-for="UcelSchuzky">Účel schůzky (povinné, max. 120 znaků)</label>
+                <input asp-for="UcelSchuzky" type="text" maxlength="120" required
+                       placeholder="např. Porada týmu architektury" />
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Volitelné nadstandardní služby a vybavení</h2>
+            <p style="margin-top:0; font-size:0.9rem; color:#4b5563;">
+                Vybrané doplňkové služby budou po odeslání předány recepci ke schválení.
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Položka katalogu</th>
+                        <th>Kategorie</th>
+                        <th>Cena / ks</th>
+                        <th>Volně na skladě</th>
+                        <th style="width:140px;">Požadovaný počet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.KatalogSluzeb.Count; i++)
+                    {
+                        var kat = Model.KatalogSluzeb[i];
+                        var vstup = Model.SluzbyVstup.FirstOrDefault(s => s.KatalogSluzebId == kat.Id);
+                        int pocet = vstup?.PocetKusu ?? 0;
+                        bool jeChyba = Model.Vysledek?.ChybySluzeb.Any(c => c.KatalogSluzebId == kat.Id) == true;
+                        <tr class="@(jeChyba ? "row-err" : "")">
+                            <td><strong>@kat.Nazev</strong></td>
+                            <td>@kat.Kategorie</td>
+                            <td>@kat.JednotkovaCena.ToString("N0") Kč</td>
+                            <td><strong>@kat.DostupnyPocetKusu ks</strong></td>
+                            <td>
+                                <input type="hidden" name="SluzbyVstup[@i].KatalogSluzebId" value="@kat.Id" />
+                                <input type="number" name="SluzbyVstup[@i].PocetKusu" value="@pocet" min="0" max="99" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div style="margin-top:14px;">
+                <label asp-for="PoznamkaProRecepci">Upřesňující poznámka pro recepci (volitelné)</label>
+                <textarea asp-for="PoznamkaProRecepci" rows="2" maxlength="200"
+                          placeholder="např. Prosím o přípravu 15 minut předem a 1x bezlepkovou variantu."></textarea>
+            </div>
+
+            <label class="checkbox-inline">
+                <input asp-for="SimulovatSoubeh" type="checkbox" />
+                Simulovat obsazení místnosti jiným uživatelem při potvrzení
+            </label>
+
+            <div style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary">Potvrdit rezervaci (a případné služby)</button>
+            </div>
+        </div>
+    </form>
+}
+else if (Model.HledaniProvedeno)
+{
+    <div class="alert alert-warning">
+        Pro zadané parametry nebyly nalezeny žádné volné místnosti. Zkuste změnit čas nebo snížit minimální kapacitu.
+    </div>
+}

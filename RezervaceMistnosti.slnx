@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="RezervaceBL/RezervaceBL.csproj" />
+  <Project Path="RezervaceDAL/RezervaceDAL.csproj" />
+  <Project Path="RezervaceWeb/RezervaceWeb.csproj" />
+  <Project Path="RezervaceDesktop/RezervaceDesktop.csproj" />
+  <Project Path="RezervaceMistnosti/RezervaceMistnosti.csproj" />
+</Solution>

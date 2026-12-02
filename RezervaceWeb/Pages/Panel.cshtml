@@ -1,0 +1,168 @@
+@page
+@model RezervaceWeb.Pages.PanelModel
+@{
+    ViewData["Title"] = "Panel úklidu a údržby";
+}
+
+@if (!string.IsNullOrEmpty(Model.ChybovaZprava))
+{
+    <div class="alert alert-error">@Model.ChybovaZprava</div>
+}
+
+@if (Model.Vysledek != null)
+{
+    string cls = Model.Vysledek.BarvaIndikatoru == "ZELENA"
+        ? "alert-success"
+        : (Model.Vysledek.BarvaIndikatoru == "ORANZOVA" ? "alert-warning" : "alert-error");
+    <div class="alert @cls">
+        <strong>Stav indikátoru panelu: @Model.Vysledek.BarvaIndikatoru (@Model.Vysledek.StavPripravy)</strong><br />
+        @Model.Vysledek.Zprava
+    </div>
+}
+
+<div class="card">
+    <h2>Panel správy stavu místnosti – úklid a údržba</h2>
+    <form method="get" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+        <div style="min-width:280px;">
+            <label for="mistnostId">Vyberte místnost u panelu</label>
+            <select id="mistnostId" name="mistnostId" onchange="this.form.submit()">
+                @foreach (var item in Model.VsechnyMistnosti)
+                {
+                    <option value="@item.Mistnost.Id" selected="@(Model.VybranaMistnost?.Mistnost.Id == item.Mistnost.Id)">
+                        @item.Mistnost.KodMistnosti – @item.Mistnost.Nazev (@item.Mistnost.StavMistnosti / @item.Mistnost.StavPripravy)
+                    </option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">Načíst stav místnosti</button>
+    </form>
+</div>
+
+@if (Model.VybranaMistnost != null)
+{
+    var m = Model.VybranaMistnost.Mistnost;
+    string ledColor = m.StavMistnosti == "SERVISNI_REZIM"
+        ? "#dc2626"
+        : (m.StavPripravy == "VYZADUJE_KONTROLU" || Model.VybranaMistnost.MaBlokujiciZavadu ? "#d97706" : "#15803d");
+    string ledText = m.StavMistnosti == "SERVISNI_REZIM"
+        ? "ČERVENÁ – SERVISNÍ REŽIM"
+        : (m.StavPripravy == "VYZADUJE_KONTROLU" || Model.VybranaMistnost.MaBlokujiciZavadu
+            ? "ORANŽOVÁ – VYŽADUJE KONTROLU (ZÁVADA)"
+            : "ZELENÁ – PŘIPRAVENA / VOLNO");
+
+    <div class="card" style="border-left: 8px solid @ledColor;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2 style="margin-bottom:4px;">@m.KodMistnosti – @m.Nazev (@m.Patro)</h2>
+                <span style="color:#4b5563; font-size:0.92rem;">
+                    Provozní stav: <strong>@m.StavMistnosti</strong> |
+                    Stav přípravy: <strong>@m.StavPripravy</strong> |
+                    Poslední úklid: <strong>@Model.VybranaMistnost.PosledniUklidText</strong>
+                </span>
+            </div>
+            <div style="background:@ledColor; color:#fff; padding:8px 14px; border-radius:20px; font-weight:700; font-size:0.86rem;">
+                @ledText
+            </div>
+        </div>
+
+        @if (Model.VybranaMistnost.OtevreneZavady.Count > 0)
+        {
+            <div class="alert alert-warning" style="margin-top:14px; margin-bottom:0;">
+                <strong>Otevřené technické závady v této místnosti:</strong>
+                <ul style="margin:6px 0 0 18px;">
+                    @foreach (var z in Model.VybranaMistnost.OtevreneZavady)
+                    {
+                        <li>
+                            <strong>@z.Kategorie:</strong> @z.Popis
+                            @(z.OmezujeProvoz ? " (OMEZUJE PROVOZ)" : " (neomezuje provoz)")
+                            – @z.CasNahlaseni.ToString("dd.MM.yyyy HH:mm")
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:20px;">
+        <div class="card">
+            <h3>Potvrzení dokončeného úklidu</h3>
+            <p style="font-size:0.9rem; color:#4b5563; margin-top:0;">
+                Pokud je místnost uklizená, připravená a bez technických závad, potvrďte její připravenost pro další rezervace.
+            </p>
+            <form method="post" asp-page-handler="PotvrditUklid">
+                <input type="hidden" name="MistnostId" value="@m.Id" />
+                <div style="margin-bottom:12px;">
+                    <label asp-for="PoznamkaUklidu">Poznámka k úklidu (volitelné)</label>
+                    <input asp-for="PoznamkaUklidu" type="text" maxlength="200" placeholder="např. Doplněna voda a fixy k tabuli" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="background:#15803d; width:100%;">
+                    Potvrdit dokončení úklidu a přípravy
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Dokončit úklid s nahlášením závady</h3>
+            <p style="font-size:0.9rem; color:#4b5563; margin-top:0;">
+                Pokud jste během úklidu zjistili poškozené vybavení nebo technickou poruchu, nahlaste ji správci budovy.
+            </p>
+            <form method="post" asp-page-handler="NahlasitZavadu">
+                <input type="hidden" name="MistnostId" value="@m.Id" />
+                <div style="margin-bottom:10px;">
+                    <label asp-for="KategorieZavady">Kategorie problému</label>
+                    <select asp-for="KategorieZavady">
+                        <option value="IT technika">IT technika (projektor, TV, síť)</option>
+                        <option value="Klimatizace / elektro">Klimatizace / elektro</option>
+                        <option value="Inventář a nábytek">Inventář a nábytek</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label asp-for="PopisZavady">Popis zjištěné závady (povinné)</label>
+                    <textarea asp-for="PopisZavady" rows="2" maxlength="250" required
+                              placeholder="např. Nefunkční projektor na stropě, nereaguje na ovladač"></textarea>
+                </div>
+                <label class="checkbox-inline" style="margin-bottom:14px;">
+                    <input asp-for="OmezujeProvoz" type="checkbox" />
+                    Závada omezuje další provoz místnosti (vyžaduje kontrolu správce)
+                </label>
+                <button type="submit" class="btn btn-warning" style="width:100%;">
+                    Dokončit úklid s nahlášením závady
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Poslední záznamy v deníku údržby (@m.KodMistnosti)</h3>
+        @if (Model.VybranaMistnost.PosledniUklidy.Count == 0)
+        {
+            <p style="color:#6b7280; margin:0;">Pro tuto místnost zatím nebyl zapsán žádný úklid.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Čas dokončení</th>
+                        <th>Pracovník</th>
+                        <th>Typ úkonu</th>
+                        <th>Stav</th>
+                        <th>Poznámka</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.VybranaMistnost.PosledniUklidy)
+                    {
+                        <tr>
+                            <td>@d.CasDokonceni.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@d.JmenoPracovnika</td>
+                            <td>@d.TypUkonu</td>
+                            <td><span class="badge @(d.StavUkonu == "VYZADUJE_KONTROLU" ? "badge-wait" : "badge-ok")">@d.StavUkonu</span></td>
+                            <td>@d.Poznamka</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}

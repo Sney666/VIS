@@ -1,0 +1,27 @@
+<Window x:Class="RezervaceDesktop.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Přihlášení – Desktop klient recepce"
+        Height="310" Width="400"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#F4F6F9">
+    <Border Margin="20" Padding="20" Background="White" CornerRadius="8" BorderBrush="#CBD5E1" BorderThickness="1">
+        <StackPanel>
+            <TextBlock Text="Klient recepce" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,12"/>
+
+            <TextBlock Text="Uživatelské jméno:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBox x:Name="TxtUsername" Text="recepce" Padding="6" Margin="0,0,0,10"/>
+
+            <TextBlock Text="Heslo:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <PasswordBox x:Name="PwdPassword" Padding="6" Margin="0,0,0,14"/>
+
+            <TextBlock x:Name="LblError" Foreground="#DC2626" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,10"/>
+
+            <Button Content="Přihlásit se" Background="#1D4ED8" Foreground="White" FontWeight="Bold"
+                    IsDefault="True" Click="BtnLogin_Click"/>
+
+            <TextBlock Text="Výchozí účet recepce: recepce / recepce123" FontSize="11" Foreground="#64748B" Margin="0,12,0,0"/>
+        </StackPanel>
+    </Border>
+</Window>
